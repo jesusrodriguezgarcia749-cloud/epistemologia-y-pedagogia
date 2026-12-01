@@ -64,6 +64,7 @@ async function entrar() {
   // gana la versión más reciente
   const t = x => (x && x._t) || 0;
   T = Object.assign(vacio(), (t(local) > t(remoto) ? local : remoto) || local || remoto || {});
+  BASE = copia(remoto || {});
   estado(sesion.anon ? 'Se guarda solo en este dispositivo' : 'Tu avance se guarda en tu cuenta');
   etapa = Math.min(T.etapaMax || 0, D.etapas.length - 1);
   // La matriz es para la Entrega 2: si alguien se quedó ahí, abre en las 18 preguntas.
@@ -83,16 +84,48 @@ function resumenAvance() {
   D.preguntas.forEach(p => { por[p.entrega] = (por[p.entrega] || 0) + (palabras(T.respuestas[p.n]) >= 150 ? 1 : 0); });
   return { etapas: c, respuestas: por, palabras: D.preguntas.reduce((s, p) => s + palabras(T.respuestas[p.n]), 0) };
 }
+// BASE: la última versión que este dispositivo leyó o subió a la cuenta. Si al guardar la cuenta tiene una versión
+// más nueva (el alumno escribió en otro celular, computadora o pestaña), se combinan: lo que se cambió aquí gana,
+// y lo demás se toma de la cuenta. Antes se subía todo tal cual y una pestaña vieja borraba respuestas ya terminadas.
+let BASE = {};
+const copia = x => JSON.parse(JSON.stringify(x || {}));
+const igualJ = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+const SUBCAMPOS = ['respuestas', 'e1', 'pasos', 'plat', 'entregado', 'objetivos', 'refs', 'ensayo'];
+function combinar(base, mio, cuenta) {
+  const out = { ...cuenta };
+  Object.keys(mio).forEach(k => {
+    if (SUBCAMPOS.includes(k) && mio[k] && typeof mio[k] === 'object' && !Array.isArray(mio[k])) {
+      const b = (base[k] && typeof base[k] === 'object') ? base[k] : {}, c = (cuenta[k] && typeof cuenta[k] === 'object') ? cuenta[k] : {};
+      const o = { ...c };
+      new Set([...Object.keys(mio[k]), ...Object.keys(b)]).forEach(j => { if (!igualJ(mio[k][j], b[j])) { if (mio[k][j] === undefined) delete o[j]; else o[j] = mio[k][j]; } });
+      out[k] = o;
+    } else if (!igualJ(mio[k], base[k])) out[k] = mio[k];
+  });
+  return out;
+}
 async function guardarYa() {
   clearTimeout(timer);
   if (!T) return;
   if (sesion.anon) { estado('Guardado en este dispositivo ✓', 'ok'); return; }
   try {
+    let combinado = false;
+    try {
+      const sn = await getDocFromServer(doc(db, 'grupos', sesion.grupoId, 'alumnos', sesion.alumnoId, 'investigacion', 'taller'));
+      const R = sn.exists() ? (sn.data().datos || null) : null;
+      if (R && (R._t || 0) > (BASE._t || 0) && !igualJ(R, BASE)) {
+        const nuevo = Object.assign(vacio(), combinar(BASE, T, R)); nuevo._t = Date.now();
+        combinado = !igualJ({ ...nuevo, _t: 0 }, { ...T, _t: 0 });
+        T = nuevo; lsSet(claveLocal(), JSON.stringify(T));
+      }
+    } catch { /* sin conexión: se sube lo de aquí y Firestore lo manda cuando regrese la señal */ }
+    const enviado = copia(T);
     await setDoc(doc(db, 'grupos', sesion.grupoId, 'alumnos', sesion.alumnoId, 'investigacion', 'taller'), {
-      pinVerificado: sesion.pin, nombre: sesion.nombre, datos: T, pregunta: T.pregunta || '', paradigma: T.brujula.clave || '',
+      pinVerificado: sesion.pin, nombre: sesion.nombre, datos: enviado, pregunta: T.pregunta || '', paradigma: T.brujula.clave || '',
       avance: resumenAvance(), actualizado: serverTimestamp()
     });
-    nube = true; estado('Guardado en tu cuenta ✓', 'ok');
+    BASE = enviado;
+    nube = true; estado(combinado ? 'Guardado ✓ · se juntó con lo que escribiste en otro dispositivo' : 'Guardado en tu cuenta ✓', 'ok');
+    if (combinado && !document.activeElement?.matches?.('textarea, input')) { pintarPasos(); pintarEtapa(); }
   } catch (e) {
     nube = false; ultimoError = e; estado('Guardado solo en este dispositivo (no se pudo subir a tu cuenta). Avísale a tu docente.', 'mal');
   }
@@ -846,10 +879,11 @@ function apoyo(p) {
 function etapaCuaderno(c) {
   const ea = entregaActual(), faltan1 = ea !== 'entrega1' && numsDe(D, 'entrega1').filter(n => palabras(T.respuestas[n]) < 150);
   c.insertAdjacentHTML('beforeend', `<p class="lab-ayuda">Aquí escribes tu proyecto. Cada pregunta te dice qué te piden, te da pistas y te sugiere autores. Lo que hiciste en las etapas anteriores aparece como punto de partida. Busca de 150 a 250 palabras por respuesta. Al final, en la etapa 7 «Mi ensayo completo», ves todo junto y lo pules.</p>
-    <p class="t-recuerda"><b>📌 Ahora toca la ${esc(D.entregas[ea].nombre)}: ${rangoEnt(ea)}.</b> Elige la entrega en estos botones; cada una tiene sus preguntas con el mismo sistema que ya conoces.${faltan1 && faltan1.length ? ` Ojo: en la Entrega 1 te falta completar la${faltan1.length === 1 ? ' pregunta' : 's preguntas'} ${faltan1.join(', ')}.` : ''}</p>
+    <p class="t-recuerda"><b>📌 Ahora toca la ${esc(D.entregas[ea].nombre)}: ${rangoEnt(ea)}.</b> Elige la entrega en estos botones; cada una tiene sus preguntas con el mismo sistema que ya conoces.${faltan1 && faltan1.length ? ` Ojo: en la Entrega 1 te falta completar la${faltan1.length === 1 ? ' pregunta' : 's preguntas'} ${faltan1.join(', ')}. <button type="button" class="btn-lab-l" id="c-ir-e1">Ir a la Entrega 1 →</button>` : ''} Las entregas anteriores siguen abiertas: lo que corrijas en ellas entra solo al Word final.</p>
     <div class="lab-chips t-chips-ent" id="c-ent">${Object.entries(D.entregas).map(([k, e]) => `<button type="button" class="chip-lab" aria-pressed="${k === entregaSel}" data-e="${k}">${esc(e.nombre)}<small> · ${rangoEnt(k)}</small></button>`).join('')}</div>
     <div id="c-lista"></div>`);
   $$('#c-ent .chip-lab').forEach(b => b.addEventListener('click', () => { entregaSel = b.dataset.e; $$('#c-ent .chip-lab').forEach(x => x.setAttribute('aria-pressed', String(x === b))); pintarCuaderno(); }));
+  const ie1 = $('#c-ir-e1'); if (ie1) ie1.addEventListener('click', () => { const pend = numsDe(D, 'entrega1').findIndex(n => palabras(T.respuestas[n]) < 150); fijarPaso('entrega1', Math.max(0, pend)); cambio(); $('#c-ent [data-e="entrega1"]').click(); $('#c-lista').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
   pintarCuaderno();
 }
 // ---- Las tres entregas, pregunta por pregunta: respuesta base (con lo que ya hizo en el Taller) + «Ahora hazla tuya»
@@ -1000,6 +1034,7 @@ function pintarGuiada(ent) {
   const checks = () => {
     const t = T.respuestas[n] || '', w = palabras(t), sub = (T.e1[n] || []).filter(x => palabras(x) >= 5).length, pl = base ? platDe(n) : 0;
     $('#e1-checks').innerHTML = [
+      ...(!w && sub ? [[false, 'Tu respuesta final está vacía: toca «🧩 Armar mi respuesta» para juntar lo que escribiste arriba. Solo cuenta lo que queda en «Tu respuesta final».']] : []),
       [w >= 150 && w <= 250, w < 150 ? `${w} palabras: te faltan ${150 - w} para el mínimo de 150` : w > 250 ? `${w} palabras: pasaste el máximo de 250, recorta` : `${w} palabras ✓ dentro del rango`],
       [sub === G.pasos.length, `Argumentaste ${sub} de ${G.pasos.length} puntos de «Ahora hazla tuya»`],
       [tieneCita(t), tieneCita(t) ? 'Incluye al menos una cita (Autor, año) ✓' : 'Falta al menos una cita en APA: (Autor, año)'],
@@ -1041,7 +1076,6 @@ function pintarFinal(ent, cuerpo, ir) {
     ${ent !== 'entregaFinal' ? `<p class="t-recuerda">➡️ Al terminar esta entrega, sigue con la ${esc(D.entregas[ent === 'entrega1' ? 'entrega2' : 'entregaFinal'].nombre)}: ${rangoEnt(ent === 'entrega1' ? 'entrega2' : 'entregaFinal')}. <button type="button" class="btn-lab-l" id="e1-sig-ent">Ir a la siguiente entrega →</button></p>` : ''}
     <p class="t-nota">Sale con la portada oficial del ITES y en formato APA 7: Times New Roman 12, doble espacio, sangría, número de página y referencias con sangría francesa. Puedes descargarlo las veces que quieras.</p>
     <div class="t-entregar" id="t-entregar"></div>
-    ${ent === 'entregaFinal' ? '<p class="t-recuerda">🎤 La entrega final incluye una defensa oral de 3 minutos: arma y ensaya tu guion en la Etapa 6.</p>' : ''}
     <div class="e1-nav"><button type="button" class="btn-lab-l" id="e1-ant">← Pregunta ${NS[NS.length - 1]}</button><span></span></div></article>`;
   const rev = () => {
     const faltan = todas.filter(n => palabras(T.respuestas[n]) < 150), sinCita = todas.filter(n => !tieneCita(T.respuestas[n]));
@@ -1196,7 +1230,7 @@ function etapaEnsayo(c) {
       [!sinCita.length, sinCita.length ? `Respuestas sin cita (Autor, año): ${sinCita.join(', ')}` : 'Todas las respuestas tienen al menos una cita'],
       [!rep.size, rep.size ? `Ideas repetidas, la misma oración en: ${[...rep].join(', ')}. Al juntar todo se nota: deja cada idea una sola vez.` : 'Sin oraciones repetidas'],
       [!rc.sinRef.length, rc.sinRef.length ? `Citas sin su referencia en la lista: ${rc.sinRef.join(', ')}` : 'Cada autor que citas está en tus referencias'],
-      [refs.length >= E.minRefs, `${refs.length} referencia${refs.length === 1 ? '' : 's'} (mínimo ${E.minRefs}, con ${E.minArticulos} artículos académicos)`],
+      [refs.length >= E.minRefs && refs.filter(esArticulo).length >= E.minArticulos, `${refs.length} referencia${refs.length === 1 ? '' : 's'}, ${refs.filter(esArticulo).length} de ellas artículos académicos (mínimo ${E.minRefs}, con ${E.minArticulos} artículos)`],
       [!!(T.ensayo.titulo || '').trim(), (T.ensayo.titulo || '').trim() ? 'Tu ensayo tiene título propio' : 'Ponle un título propio a tu ensayo'],
     ];
     if (T.ensayo.modo !== 'preguntas') { const sinP = APARTADOS.filter(a => a.id !== 'f' && !(pu[a.id] || '').trim()).length; L.push([sinP <= 2, sinP ? `${sinP} apartado${sinP === 1 ? '' : 's'} sin párrafo de enlace (opcional, pero ayuda a que se lea como ensayo)` : 'Todos los apartados tienen párrafo de enlace']); }
@@ -1205,37 +1239,12 @@ function etapaEnsayo(c) {
   pintarEns();
 }
 
-// ------------------------------------------------ Etapa 6: ética, APA y defensa
+// ------------------------------------------------ Etapa 6: ética y revisión de APA (la defensa oral se eliminó el 1 de diciembre)
 function etapaCierre(c) {
   const lista = (arr, campo, id) => `<div class="t-check" id="${id}">${arr.map((x, i) => `<label><input type="checkbox" data-i="${i}" ${T[campo][i] ? 'checked' : ''}> ${esc(x)}</label>`).join('')}</div>`;
   c.insertAdjacentHTML('beforeend', `<h3 class="t-h3">Lista de ética (pregunta 16)</h3><p class="lab-ayuda">Toda investigación con personas tiene dilemas éticos. Marca lo que ya tienes resuelto; lo que no puedas marcar es lo que debes atender (tema 9.1).</p>${lista(D.etica, 'etica', 'l-etica')}
-    <h3 class="t-h3">Revisión de APA antes de entregar</h3>${lista(D.apa, 'apa', 'l-apa')}
-    <h3 class="t-h3">Guion para tu defensa oral de 3 minutos</h3>
-    <p class="lab-ayuda">Se arma con lo que escribiste. Edítalo, léelo en voz alta y cronométrate: en 3 minutos se dicen unas 400 palabras.</p>
-    <button type="button" class="btn-lab-l" id="g-armar">Armar guion con mis respuestas</button>
-    <textarea id="g-texto" rows="14" placeholder="Tu guion aparecerá aquí.">${esc(T.guion)}</textarea><p class="t-cuenta" id="g-cnt"></p>
-    <div class="t-crono"><span id="g-reloj">3:00</span><button type="button" class="btn-lab" id="g-start">▶ Ensayar</button><button type="button" class="btn-lab-l" id="g-reset">Reiniciar</button></div>`);
+    <h3 class="t-h3">Revisión de APA antes de entregar</h3>${lista(D.apa, 'apa', 'l-apa')}`);
   [['#l-etica', 'etica'], ['#l-apa', 'apa']].forEach(([s, campo]) => $$(s + ' input').forEach(ch => ch.addEventListener('change', () => { T[campo][+ch.dataset.i] = ch.checked; cambio(); })));
-  const cnt = () => { const w = palabras(T.guion); $('#g-cnt').textContent = `${w} palabras · unos ${Math.round(w / 135 * 60)} segundos leyendo con calma`; };
-  enlazar('#g-texto', v => T.guion = v, cnt); cnt();
-  $('#g-armar').addEventListener('click', () => {
-    if (T.guion.trim() && !confirm('¿Reemplazar tu guion actual por uno nuevo armado con tus respuestas?')) return;
-    const primera = n => { const t = String(T.respuestas[n] || '').replace(/\s+/g, ' ').trim(); const m = t.match(/^(.+?[.!?])\s+(.+?[.!?])?/); return m ? (m[1] + ' ' + (m[2] || '')).trim() : t.slice(0, 280); };
-    const bloques = [
-      ['0:00 · El problema y la pregunta (30 s)', primera(1) || T.pregunta],
-      ['0:30 · Mi postura epistemológica (40 s)', primera(4) || parrafoBrujula().split('. ').slice(0, 2).join('. ')],
-      ['1:10 · Cómo lo voy a investigar (40 s)', primera(8)],
-      ['1:50 · Rigor y ética (30 s)', [primera(10), primera(16)].filter(Boolean).join(' ')],
-      ['2:20 · Mi respuesta: ¿es ciencia? (30 s)', primera(18) || primera(14)],
-      ['2:50 · Cierre (10 s)', 'Gracias. Estoy listo para sus preguntas.'],
-    ];
-    T.guion = bloques.map(([t, x]) => `[${t}]\n${x || '(escribe aquí)'}`).join('\n\n');
-    $('#g-texto').value = T.guion; cnt(); cambio();
-  });
-  let rest = 180, iv = null;
-  const pinta = () => { $('#g-reloj').textContent = `${Math.floor(rest / 60)}:${String(rest % 60).padStart(2, '0')}`; $('#g-reloj').classList.toggle('fin', rest <= 20); };
-  $('#g-start').addEventListener('click', () => { if (iv) { clearInterval(iv); iv = null; $('#g-start').textContent = '▶ Continuar'; return; } $('#g-start').textContent = '⏸ Pausa'; iv = setInterval(() => { rest = Math.max(0, rest - 1); pinta(); if (!rest) { clearInterval(iv); iv = null; $('#g-start').textContent = '▶ Ensayar'; } }, 1000); });
-  $('#g-reset').addEventListener('click', () => { clearInterval(iv); iv = null; rest = 180; pinta(); $('#g-start').textContent = '▶ Ensayar'; });
 }
 
 // ======================================================= inicio

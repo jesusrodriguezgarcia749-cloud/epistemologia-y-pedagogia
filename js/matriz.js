@@ -332,7 +332,7 @@ async function vistaAsistencia(ctx) {
 const ENTREGAS = [
   { id: 'entrega1', titulo: 'Tesis y esquema', sub: '15 pts' },
   { id: 'entrega2', titulo: 'Borrador', sub: '15 pts' },
-  { id: 'entregaFinal', titulo: 'Final y defensa', sub: '10 pts' },
+  { id: 'entregaFinal', titulo: 'Ensayo final', sub: '10 pts' },
 ];
 
 async function vistaProyecto(ctx) {

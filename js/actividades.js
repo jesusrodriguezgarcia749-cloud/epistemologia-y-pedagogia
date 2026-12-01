@@ -448,7 +448,7 @@ function pintarPrep() {
   }
   box.innerHTML = `
     <div class="act-prep-cab"><div><p class="act-prep-kicker">Prepárate para tu examen</p><h2>${esc(EXAMEN.titulo)} · ${esc(fechaCorta(EXAMEN.fecha))}</h2>
-      <p>Entran: <b>${esc(temasTxt)}</b>.${n ? ` ${n} preguntas en ${min} minutos.` : ''} Las preguntas del examen se parecen a las de estas Actividades.</p></div>
+      <p>Entran: <b>${esc(temasTxt)}</b>.${n ? ` ${n} preguntas en ${min} minutos${EXAMEN.config.reparto ? `: ${esc(EXAMEN.config.reparto)}` : ''}.` : ''} Las preguntas del examen se parecen a las de estas Actividades.</p></div>
       <div class="act-prep-cuenta"><b>${dias > 1 ? dias : dias === 1 ? '1' : '¡Hoy!'}</b>${dias > 1 ? 'días' : dias === 1 ? 'día' : ''}<small>${cuando}</small></div></div>
     ${partTxt}
     <ol class="act-prep-pasos">

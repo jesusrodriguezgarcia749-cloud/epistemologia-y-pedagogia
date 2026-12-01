@@ -319,7 +319,7 @@
    ],
    "independiente": [
     "Terminar «Mi respuesta a la pregunta guía» (cierra a las 23:59).",
-    "Entrega 2 del proyecto hoy a las 23:59 y preparar la defensa oral de mañana (guion en el Taller del investigador)."
+    "Entrega 2 del proyecto hoy a las 23:59."
    ],
    "proyecto": [
     "Pregunta 17: ¿cómo se relaciona tu investigación con la Nueva Escuela Mexicana?",
@@ -342,11 +342,10 @@
    "fecha": "2026-12-01",
    "fechaTexto": "Mar 1 de diciembre",
    "tema": "TEMA 10 — INTEGRACIÓN: LA PEDAGOGÍA COMO CIENCIA EN LA NUEVA ESCUELA MEXICANA",
-   "titulo": "Defensa oral del ensayo · Repaso integral del Examen Final (Temas 1 a 10) · Cierre del curso",
+   "titulo": "Repaso para el Examen Final (4.5 a 7.4 y Temas 8 a 10) · Cierre del curso (la defensa oral se eliminó por tiempo)",
    "docente": [
     "Calentamiento (5 min): juego «¿Quién lo dijo?».",
-    "Defensa oral breve: 3 minutos por alumno y una pregunta del docente o del grupo (16 alumnos, cerca de 60 minutos).",
-    "Repaso integral de los Temas 1 a 10 para el Examen Final del lunes 7 de diciembre: formato del examen y Arena en vivo.",
+    "Repaso para el Examen Final del lunes 7 de diciembre (15 preguntas de 4.5 a 7.4 y 25 de los Temas 8 a 10): formato del examen y Arena en vivo.",
     "Cierre del curso (Epílogo) y espacio para la retroalimentación del alumno hacia el curso."
    ],
    "independiente": [
@@ -354,10 +353,10 @@
     "Repaso final en el Aula Virtual (Actividades y simulacro) para el Examen Final."
    ],
    "proyecto": [
-    "Defensa oral del ensayo. La versión final escrita se entrega el viernes 4 de diciembre."
+    "Versión final escrita del ensayo: viernes 4 de diciembre a las 23:59. Ya no hay defensa oral."
    ],
    "evaluacion": [
-    "Rúbrica de ensayo y defensa (Entrega final)",
+    "Rúbrica del ensayo final (Entrega final)",
     "Asistencia"
    ],
    "subtemas": []
@@ -422,14 +421,14 @@
    "tipo": "entrega",
    "fecha": "2026-12-04",
    "titulo": "Entrega final del proyecto «Pienso, luego investigo»",
-   "detalle": "Versión final del ensayo «Pienso, luego investigo» (al menos 2,500 palabras, formato APA 7, mínimo 8 referencias, al menos 2 artículos académicos), en la plataforma hasta las 23:59. La defensa oral breve (3 minutos) es en la clase del martes 1 de diciembre, con tu borrador ya retroalimentado.",
+   "detalle": "Versión final del ensayo «Pienso, luego investigo» (al menos 2,500 palabras, formato APA 7, mínimo 8 referencias, al menos 2 artículos académicos), en la plataforma hasta las 23:59. Ya no hay defensa oral: se califica solo el ensayo escrito.",
    "fechaTexto": "Viernes 4 de diciembre"
   },
   {
    "tipo": "examen",
    "fecha": "2026-12-07",
    "titulo": "Examen Final",
-   "detalle": "Examen escrito en línea (Aula Virtual), integrador de todos los temas del curso (1 a 10); 40 reactivos de nivel licenciatura y de al menos tres tipos distintos, con casos de aplicación que piden usar los conceptos, no solo recordarlos.",
+   "detalle": "Examen escrito en línea (Aula Virtual) de 40 reactivos en 60 minutos: 15 del segundo bloque (4.5 a 7.4: Feyerabend, Morin y la cientificidad de las ciencias sociales, y los Temas 5, 6 y 7) y 25 de los temas nuevos (8, 9 y 10). Opción múltiple, caso, relación de columnas, completar y verdadero o falso, con casos de aplicación. Prepárate en Actividades: temas resaltados en dorado y simulacro.",
    "fechaTexto": "Lunes 7 de diciembre, de 7:00 a 9:00 horas"
   },
   {
@@ -484,12 +483,12 @@
    },
    {
     "clave": "entregaFinal",
-    "nombre": "Entrega final · Versión final y defensa",
+    "nombre": "Entrega final · Versión final del ensayo",
     "fecha": "2026-12-04",
-    "fechaTexto": "Viernes 4 de diciembre (defensa oral: martes 1 de diciembre)",
+    "fechaTexto": "Viernes 4 de diciembre, hasta las 23:59",
     "puntos": 10,
     "temas": "Temas 8 a 10",
-    "requisito": "Ensayo de al menos 2,500 palabras en APA 7 (mínimo 8 referencias, al menos 2 artículos académicos) y defensa oral breve de 3 minutos.",
+    "requisito": "Ensayo de al menos 2,500 palabras en APA 7 (mínimo 8 referencias, al menos 2 artículos académicos).",
     "preguntas": [
      "¿Qué barreras o desigualdades podría revelar —o reproducir— tu investigación?",
      "¿Qué dilemas éticos tiene tu investigación y cómo los resolverás?",
@@ -539,7 +538,7 @@
  "rubricas": [
   {
    "id": "ensayo",
-   "nombre": "Ensayo final y defensa (Entrega final)",
+   "nombre": "Ensayo final (Entrega final)",
    "criterios": [
     [
      "Tesis clara",
@@ -570,12 +569,6 @@
      "Citas y referencias correctas; redacción clara y sin faltas de ortografía.",
      "Errores menores de formato u ortografía.",
      "Errores frecuentes o citas sin referencia."
-    ],
-    [
-     "Defensa oral",
-     "Explica su postura con seguridad y responde preguntas con argumentos.",
-     "Explica, pero le cuesta responder preguntas.",
-     "Lee sin comprender o no puede responder."
     ]
    ]
   },

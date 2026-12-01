@@ -11,11 +11,11 @@ import {
 
 import { firebaseConfig } from "./firebase-config.js";
 import { parcialAsistencia, textoAsistencia, asistenciaHTML, ACTIVIDADES_PARCIAL, calcularParcial, calcularCuatrimestre, calcularCuatrimestreRedondeado, zonaDeDecision, textoCalificacion, NOMBRES_PARCIAL, NOMBRES_REDONDEO, TOPES } from "./calculo.js";
-import { reporteGrupo, reporteAlumno, reporteExamenAlumno, reporteExamenGrupo } from "./reporte.js?v=2026112702";
+import { reporteGrupo, reporteAlumno, reporteExamenAlumno, reporteExamenGrupo } from "./reporte.js?v=2026120102";
 import { resumenGeneral } from "./resumen-tareas.js?v=2026111801";
 import { resumenSemana } from "./resumen-semana.js?v=2026112001";
-import { vistaRapida } from "./matriz.js";
-import { TEMAS_TAREAS, TAREAS_DIG, califica, catalogoId, nombreCatalogo, CUADROS, sugerirCuadro, MIN_PALABRAS_CELDA, ARENA, COEV, TR_LENTES, TR_VER, TR_MIN_ARG, trPuntos, TR_CASOS_SUGERIDOS, PRUEBA_ID, PRUEBA_NOMBRE, varianteDe, respuestasDe } from "./tareas-datos.js?v=2026120101";
+import { vistaRapida } from "./matriz.js?v=2026120102";
+import { TEMAS_TAREAS, TAREAS_DIG, califica, catalogoId, nombreCatalogo, CUADROS, sugerirCuadro, MIN_PALABRAS_CELDA, ARENA, COEV, TR_LENTES, TR_VER, TR_MIN_ARG, trPuntos, TR_CASOS_SUGERIDOS, PRUEBA_ID, PRUEBA_NOMBRE, varianteDe, respuestasDe } from "./tareas-datos.js?v=2026120102";
 import { cierreDe, parcialDe, esAuto } from "./cierre-tareas.js?v=2026120101";
 import { zipDocx, DocITES } from "./docx-ites.js?v=2026102708";
 import { wordTaller, numsDe, estadoEntrega, slugArchivo, revisarCitas, textosDe, refsElegidas, hastaDe } from "./taller-word.js?v=2026120101";
@@ -1201,7 +1201,7 @@ async function cargarAvanceTaller() {
       ${(d.matriz || []).length ? `<p><b>Matriz:</b></p><ul>${d.matriz.map(f => `<li>${e(f.objetivo)} → ${e(f.tecnica)} · ${e(f.instrumento)} · ${e(f.participantes)}</li>`).join('')}</ul>` : ''}
       ${d.intro ? `<details><summary>Introducción <small>(${pal(d.intro)} palabras)</small></summary><p class="taller-resp">${e(d.intro)}</p></details>` : ''}
       ${D.preguntas.map(p => { const t = (d.respuestas || {})[p.n], w = pal(t); return `<details><summary>${p.n}. ${escaparHTML(p.texto)} <small>(${w} palabras${w && p.n in pl ? ` · ${100 - pl[p.n]} % propio${pl[p.n] > 50 ? ' ⚠️' : ''}` : ''})</small></summary><p class="taller-resp">${e(t)}</p></details>`; }).join('')}
-      ${d.guion ? `<details><summary>Guion de defensa</summary><p class="taller-resp">${e(d.guion)}</p></details>` : ''}</div>`;
+      ${d.guion ? `<details><summary>Guion (ya no hay defensa oral)</summary><p class="taller-resp">${e(d.guion)}</p></details>` : ''}</div>`;
     tr.hidden = false; b.textContent = 'Ocultar';
   }));
 }
