@@ -12,6 +12,7 @@ const tiene = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);
 // Fecha límite general de la tarea ('' = sin fecha límite).
 export function cierreDe(est, a) {
   if (tiene(est, 'cierre')) return est.cierre || '';
+  if (a && a.cierre) return a.cierre;   // cierre fijado en tareas-datos.js (clase recorrida o tarea para casa)
   return esAuto(a) ? a.fecha + 'T23:59' : '';
 }
 // Prórroga de un alumno (si sigue vigente).
