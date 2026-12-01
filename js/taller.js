@@ -5,7 +5,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import { getFirestore, doc, getDoc, getDocFromServer, setDoc, collection, getDocs, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import { firebaseConfig } from "./firebase-config.js";
-import { wordTaller, APARTADOS, ENTREGAS, TITULOS, numsDe, hastaDe, tieneCita, esArticulo, refsSugeridas, refsElegidas, revisarCitas, textosDe, huella, estadoEntrega, porcentajePlataforma } from "./taller-word.js?v=2026112401";
+import { wordTaller, APARTADOS, ENTREGAS, TITULOS, numsDe, hastaDe, tieneCita, esArticulo, refsSugeridas, refsElegidas, revisarCitas, textosDe, huella, estadoEntrega, porcentajePlataforma } from "./taller-word.js?v=2026120101";
 
 const db = getFirestore(initializeApp(firebaseConfig));
 const SESSION_KEY = 'ep_sesion_alumno';
@@ -953,7 +953,10 @@ const pasoDe = ent => ent === 'entrega1' ? (T.e1paso || 0) : ((T.pasos || {})[en
 const fijarPaso = (ent, v) => { if (ent === 'entrega1') T.e1paso = v; else { T.pasos = T.pasos || {}; T.pasos[ent] = v; } };
 // Qué tanto de la respuesta es texto de la plataforma (la respuesta base), para que el alumno escriba lo suyo.
 const MAX_PLAT = 50;
-const platDe = n => porcentajePlataforma(T.respuestas[n], (GUIA[n] && GUIA[n].base()) || '');
+// Lo que el alumno escribió en las etapas del Taller y en «Ahora hazla tuya»: es suyo aunque aparezca en la respuesta base.
+const textosPropios = () => { const o = T.objetivos || {}; return [T.tema, T.problema, T.pregunta, o.general, ...(o.especificos || []), o.hipotesis, o.refutaria,
+  ...(T.matriz || []).flatMap(f => [f.objetivo, f.pregunta, f.participantes, f.instrumento]), T.guion, ...Object.values(T.e1 || {}).flat()].filter(Boolean).join(' \n '); };
+const platDe = n => porcentajePlataforma(T.respuestas[n], (GUIA[n] && GUIA[n].base()) || '', textosPropios());
 // Primera letra en minúscula (para continuar una oración), salvo siglas o nombres propios evidentes (USAER, María).
 const minPrimera = t => /^[A-ZÁÉÍÓÚÑ][a-záéíóúñü]/.test(t) && !/^(El|La|Los|Las)\s+[A-ZÁÉÍÓÚÑ]/.test(t) && !/^[A-ZÁÉÍÓÚÑ][a-záéíóúñü]+\s+[A-ZÁÉÍÓÚÑ]/.test(t) ? t[0].toLowerCase() + t.slice(1) : t;
 function guardarPlat(n) { T.plat = T.plat || {}; T.plat[n] = platDe(n); }
@@ -1000,7 +1003,7 @@ function pintarGuiada(ent) {
       [w >= 150 && w <= 250, w < 150 ? `${w} palabras: te faltan ${150 - w} para el mínimo de 150` : w > 250 ? `${w} palabras: pasaste el máximo de 250, recorta` : `${w} palabras ✓ dentro del rango`],
       [sub === G.pasos.length, `Argumentaste ${sub} de ${G.pasos.length} puntos de «Ahora hazla tuya»`],
       [tieneCita(t), tieneCita(t) ? 'Incluye al menos una cita (Autor, año) ✓' : 'Falta al menos una cita en APA: (Autor, año)'],
-      ...(base && w ? [[pl <= MAX_PLAT, pl <= MAX_PLAT ? `Texto tuyo: ${100 - pl} % ✓` : `Solo ${100 - pl} % es texto tuyo: el ${pl} % es la respuesta base de la plataforma. Agrega tus argumentos o reescribe la base con tus palabras (al menos la mitad debe ser tuya).`]] : []),
+      ...(base && w ? [[pl <= MAX_PLAT, pl <= MAX_PLAT ? `Texto tuyo: ${100 - pl} % ✓` : `Solo ${100 - pl} % es texto tuyo: el ${pl} % coincide con la respuesta base de la plataforma. La plataforma compara grupos de cinco palabras seguidas, así que cambiar una o dos palabras no basta: reescribe esas oraciones con tus propias palabras o agrega más argumentos tuyos (al menos la mitad debe ser tuya). Tu pregunta, tus objetivos y lo que escribiste en «Ahora hazla tuya» sí cuentan como tuyos.`]] : []),
     ].map(([ok, txt]) => `<li class="${ok ? 'ok' : ''}">${ok ? '✓' : '○'} ${esc(txt.replace(/\s*✓$/, ''))}</li>`).join('');
   };
   $$('.e1-sub textarea', cuerpo).forEach(ta => ta.addEventListener('input', () => { T.e1[n][+ta.dataset.i] = ta.value; cambio(); checks(); }));

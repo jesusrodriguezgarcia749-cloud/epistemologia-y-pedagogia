@@ -69,9 +69,12 @@ export function estadoEntrega(T, D, ent) {
 }
 // Qué parte de un texto viene de la respuesta base que propone la plataforma (secuencias de 5 palabras iguales).
 const normal = t => String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').match(/[a-zñ0-9]+/g) || [];
-export function porcentajePlataforma(texto, base) {
+// «propios»: textos que escribió el alumno (su tema, su pregunta, sus objetivos…). Si la respuesta base los repite,
+// esas frases son suyas y no cuentan como texto de la plataforma.
+export function porcentajePlataforma(texto, base, propios = '') {
   const w = normal(texto), b = normal(base); if (!w.length || b.length < 5) return 0;
-  const G = new Set(); for (let i = 0; i + 5 <= b.length; i++) G.add(b.slice(i, i + 5).join(' '));
+  const pr = normal(propios), P = new Set(); for (let i = 0; i + 5 <= pr.length; i++) P.add(pr.slice(i, i + 5).join(' '));
+  const G = new Set(); for (let i = 0; i + 5 <= b.length; i++) { const k = b.slice(i, i + 5).join(' '); if (!P.has(k)) G.add(k); }
   const marca = new Array(w.length).fill(false);
   for (let i = 0; i + 5 <= w.length; i++) if (G.has(w.slice(i, i + 5).join(' '))) for (let j = i; j < i + 5; j++) marca[j] = true;
   return Math.round(100 * marca.filter(Boolean).length / w.length);
