@@ -2411,7 +2411,7 @@ async function calificarRuta(a, enCatalogo) {
     b.disabled = true;
     try {
       await setDoc(doc(db, 'grupos', g, 'participaciones_catalogo', P.id), { nombre: P.nombre, fecha: P.fecha, parcial: parcialDe(a.fecha), digital: a.id, creado: serverTimestamp() }, { merge: true });
-      await Promise.all(quienes.map(x => setDoc(doc(db, 'grupos', g, 'alumnos', x.al.id, 'participaciones', P.id), { parcial: 'p2', nombre: P.nombre, fecha: P.fecha, calificacion: 10, actualizado: serverTimestamp() })));
+      await Promise.all(quienes.map(x => setDoc(doc(db, 'grupos', g, 'alumnos', x.al.id, 'participaciones', P.id), { parcial: parcialDe(a.fecha), nombre: P.nombre, fecha: P.fecha, calificacion: 10, actualizado: serverTimestamp() })));
       quienes.forEach(x => { x.part = true; });
       msg.textContent = `✓ Participación registrada a ${quienes.length} alumno${quienes.length === 1 ? '' : 's'}.`; msg.hidden = false;
     } catch (er) { msg.textContent = 'No se pudo registrar: ' + (er.message || er); msg.hidden = false; }
