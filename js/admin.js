@@ -2520,6 +2520,36 @@ async function calificarTareaDig(a, enCatalogo) {
 const MON = { act: null, subs: [], eqSubs: [], datos: {}, todos: [], equipos: [], g: {}, grupo: null, reloj: null, abierto: null, clave: false };
 const MON_ACTS = () => Object.values(TAREAS_DIG).filter(a => a.tipo === 'cuadro');
 const ordenEqMon = (x, y) => (x.numero || 999) - (y.numero || 999) || (x.nombre || '').localeCompare(y.nombre || '', 'es');
+// ---- Monitor: actividades agrupadas en «En equipo» e «Individuales», cada grupo con su desplegable (4 de diciembre).
+// Los botones originales siguen ahí (ocultos) y hacen todo el trabajo; el desplegable solo los «toca».
+function agruparMonitor(esIndividual, extrasIndividuales = []) {
+  const ca = document.getElementById('mon-act'); if (!ca || ca._agrupado) return; ca._agrupado = true;
+  const chips = [...ca.querySelectorAll('[data-a]')]; if (!chips.length) return;
+  const grupos = [
+    { id: 'eq', ico: '👥', nom: 'En equipo', items: chips.filter(b => !esIndividual(b)).map(b => ({ b, t: b.textContent.trim() })) },
+    { id: 'ind', ico: '✍️', nom: 'Individuales', items: [...chips.filter(b => esIndividual(b)).map(b => ({ b, t: b.textContent.trim() })), ...extrasIndividuales.map(id => document.getElementById(id)).filter(Boolean).map(b => ({ b, t: b.textContent.trim() }))] },
+  ].filter(g => g.items.length);
+  grupos.forEach(g => g.items.forEach(it => it.b.classList.add('mon-oculto')));
+  const ancla = chips[0];
+  grupos.forEach(g => {
+    const w = document.createElement('div'); w.className = 'mon-grupo';
+    w.innerHTML = `<button type="button" class="chip-mon" data-grupo="${g.id}" aria-pressed="false">${g.ico} ${g.nom}</button>
+      <select class="mon-grupo-sel" aria-label="${g.nom}">${g.items.map((it, k) => `<option value="${k}">${escaparHTML(it.t)}</option>`).join('')}</select>`;
+    ancla.parentNode.insertBefore(w, ancla);
+    const sel = w.querySelector('select'), bt = w.querySelector('button');
+    sel.addEventListener('change', () => g.items[+sel.value].b.click());
+    bt.addEventListener('click', () => g.items[+sel.value].b.click());
+    g.w = w; g.sel = sel; g.bt = bt;
+  });
+  const sync = () => grupos.forEach(g => {
+    const k = g.items.findIndex(it => it.b.getAttribute('aria-pressed') === 'true');
+    if (g.bt.getAttribute('aria-pressed') !== String(k >= 0)) g.bt.setAttribute('aria-pressed', String(k >= 0));
+    if (g.w.classList.contains('activo') !== (k >= 0)) g.w.classList.toggle('activo', k >= 0);
+    if (k >= 0 && document.activeElement !== g.sel) g.sel.value = String(k);
+  });
+  new MutationObserver(ms => { if (ms.some(m => !m.target.dataset.grupo)) sync(); }).observe(ca, { subtree: true, attributes: true, attributeFilter: ['aria-pressed'] });
+  sync();
+}
 function iniciarMonitor() {
   const grid = document.getElementById('mon-grid'); if (!grid) return;
   if (!grupoActivo) { grid.innerHTML = '<p class="empty-inline">Elige un grupo primero.</p>'; return; }
@@ -2541,6 +2571,7 @@ function iniciarMonitor() {
       catch (er) { alert('No se pudo armar el .zip: ' + (er.message || er)); } finally { b.disabled = false; b.textContent = txt; }
     });
     document.getElementById('mon-det-cerrar').addEventListener('click', cerrarDetalle);
+    agruparMonitor(b => !!(TAREAS_DIG[b.dataset.a] && TAREAS_DIG[b.dataset.a].individual));
     document.getElementById('mon-detalle').addEventListener('click', e => { if (e.target.id === 'mon-detalle') cerrarDetalle(); });
   }
   detenerMonitor();
@@ -2945,7 +2976,7 @@ function jvFallos() {
   });
   const top = jvFallosDatos().slice(0, 5);
   if (!top.length) return '';
-  return `<div class="jv-fallos"><h4>❌ Las más falladas hoy</h4><ol>${top.map(e => `<li><span>${escaparHTML(e.t)}</span> <small>· la falló${e.al === 1 ? '' : 'ron'} ${e.al} alumno${e.al === 1 ? '' : 's'}${e.n > e.al ? ` (${e.n} veces)` : ''}</small>${e.r ? `<br><small class="jv-ok">✅ ${escaparHTML(e.r)}</small>` : ''}</li>`).join('')}</ol><p class="field-hint">Detente en estas al explicar las diapositivas.</p></div>`;
+  return `<div class="jv-fallos"><h4>❌ Las más falladas hoy</h4><ol>${top.map(e => `<li><span>${escaparHTML(e.t)}</span> <small>· ${e.al === 1 ? 'la falló' : 'la fallaron'} ${e.al} alumno${e.al === 1 ? '' : 's'}${e.n > e.al ? ` (${e.n} veces)` : ''}</small>${e.r ? `<br><small class="jv-ok">✅ ${escaparHTML(e.r)}</small>` : ''}</li>`).join('')}</ol><p class="field-hint">Detente en estas al explicar las diapositivas.</p></div>`;
 }
 function jvPintar() {
   if (!JV.on || JV.modo !== 'juegos') return;
@@ -3066,7 +3097,7 @@ function jvRepaso(k, ver = false) {
   jvAbrir(`<div class="jv-rep">
     <p class="jv-p-kicker">Repaso de las falladas · ${k + 1} de ${L.length}</p>
     <p class="jv-rep-q">${escaparHTML(o.t)}</p>
-    <p class="jv-rep-m">La fallaron ${o.al} alumno${o.al === 1 ? '' : 's'}${comun ? ` · lo que más eligieron: <b>${escaparHTML(comun[0])}</b>` : ''}</p>
+    <p class="jv-rep-m">${o.al === 1 ? 'La falló 1 alumno' : `La fallaron ${o.al} alumnos`}${comun ? ` · lo que más eligieron: <b>${escaparHTML(comun[0])}</b>` : ''}</p>
     ${ver ? `<div class="jv-rep-r"><p>✅ ${escaparHTML(o.r || 'Revisa la respuesta en el juego')}</p>${o.x ? `<p class="jv-rf-x">${escaparHTML(o.x)}</p>` : ''}</div>` : '<p class="jv-rep-piensa">🤔 ¿Cuál es la respuesta correcta? Díganla en voz alta.</p>'}
     <div class="jv-rep-nav"><button type="button" class="btn" id="jv-r-ant" ${k === 0 ? 'disabled' : ''}>← Anterior</button>
       ${ver ? '' : '<button type="button" class="btn btn-primary" id="jv-r-ver">Mostrar respuesta</button>'}
