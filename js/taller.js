@@ -89,7 +89,10 @@ function resumenAvance() {
 // y lo demás se toma de la cuenta. Antes se subía todo tal cual y una pestaña vieja borraba respuestas ya terminadas.
 let BASE = {};
 const copia = x => JSON.parse(JSON.stringify(x || {}));
-const igualJ = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+// Firestore devuelve las claves de un mapa en orden alfabético; aquí pueden estar en el orden en que se escribieron.
+// Se comparan con las claves ordenadas para que el mismo contenido cuente como igual.
+const canon = x => Array.isArray(x) ? x.map(canon) : (x && typeof x === 'object') ? Object.keys(x).sort().reduce((o, k) => (x[k] === undefined ? o : (o[k] = canon(x[k]), o)), {}) : x;
+const igualJ = (a, b) => JSON.stringify(canon(a ?? null)) === JSON.stringify(canon(b ?? null));
 const SUBCAMPOS = ['respuestas', 'e1', 'pasos', 'plat', 'entregado', 'objetivos', 'refs', 'ensayo'];
 function combinar(base, mio, cuenta) {
   const out = { ...cuenta };
@@ -1130,7 +1133,7 @@ function pintarFinal(ent, cuerpo, ir) {
   $('#e1-otras').addEventListener('input', ev => { T.refs.otras = ev.target.value; cambio(); rev(); });
   $('#e1-ant').addEventListener('click', () => ir(NS.length - 1));
   $('#e1-word').addEventListener('click', () => descargarWord(ent));
-  $('#fin-save').addEventListener('click', () => guardarComprobado($('#fin-save'), '#fin-save-msg', R => mismo(R.intro, T.intro) && JSON.stringify(R.refs || {}) === JSON.stringify(T.refs || {})));
+  $('#fin-save').addEventListener('click', () => guardarComprobado($('#fin-save'), '#fin-save-msg', R => mismo(R.intro, T.intro) && igualJ(R.refs || {}, T.refs || {})));
   const ve = $('#e1-ensayo'); if (ve) ve.addEventListener('click', () => irA(D.etapas.findIndex(x => x.id === 'ensayo')));
   const se = $('#e1-sig-ent'); if (se) se.addEventListener('click', () => { entregaSel = ent === 'entrega1' ? 'entrega2' : 'entregaFinal'; $$('#c-ent .chip-lab').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.e === entregaSel))); pintarCuaderno(); $('#c-lista').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
   rev();
@@ -1177,7 +1180,7 @@ function etapaEnsayo(c) {
   $$('.ens-vista .chip-lab', c).forEach(b => b.addEventListener('click', () => { ensModo = b.dataset.v; $$('.ens-vista .chip-lab', c).forEach(x => x.setAttribute('aria-pressed', String(x === b))); pintarEns(); }));
   $('#ens-word').addEventListener('click', () => descargarWord('entregaFinal'));
   $('#ens-ent').addEventListener('click', irAEntregaFinal);
-  $('#ens-save').addEventListener('click', () => guardarComprobado($('#ens-save'), '#ens-save-msg', R => mismo(R.intro, T.intro) && D.preguntas.every(p => mismo((R.respuestas || {})[p.n], T.respuestas[p.n])) && JSON.stringify((R.ensayo || {}).puentes || {}) === JSON.stringify(T.ensayo.puentes || {}) && mismo((R.ensayo || {}).titulo, T.ensayo.titulo)));
+  $('#ens-save').addEventListener('click', () => guardarComprobado($('#ens-save'), '#ens-save-msg', R => mismo(R.intro, T.intro) && D.preguntas.every(p => mismo((R.respuestas || {})[p.n], T.respuestas[p.n])) && igualJ((R.ensayo || {}).puentes || {}, T.ensayo.puentes || {}) && mismo((R.ensayo || {}).titulo, T.ensayo.titulo)));
   const apartados = () => T.ensayo.modo === 'preguntas' ? APARTADOS.flatMap(a => a.nums.map(n => ({ id: 'q' + n, titulo: `${n}. ${TITULOS[n]}`, nums: [n], puente: null }))) : APARTADOS;
   function pintarEns() {
     const cu = $('#ens-cuerpo'), r = T.respuestas, pu = T.ensayo.puentes;
