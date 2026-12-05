@@ -46,9 +46,35 @@ export function refsSugeridas(D, LAB, hasta, T) {
   const ids = [...new Set([...D.preguntas.filter(p => p.n <= hasta).flatMap(p => p.autores), ...(hasta >= 4 ? idsBrujula(LAB, T) : [])])];
   return ids.flatMap(id => ((LAB.autores.find(a => a.id === id) || {}).refs || []).map((r, i) => ({ id: `${id}-${i}`, apa: r.apa })));
 }
+// Texto que escribió el alumno hasta esa pregunta (respuestas, introducción y párrafos de enlace): sirve para saber a quién cita.
+const textoHasta = (T, D, hasta) => [T.intro || '', ...Object.values((T.ensayo || {}).puentes || {}), ...D.preguntas.filter(p => p.n <= hasta).map(p => (T.respuestas || {})[p.n] || '')].join('\n');
+const autorDeRef = apa => palabrasAutor(String(apa).replace(/\*/g, '').split('(')[0]);
+const aniosDeRef = apa => String(apa).match(/\b(1[5-9]|20)\d{2}\b/g) || [];
+// Lista para marcar: las obras de los autores de las preguntas y de la brújula, más las de cualquier autor del compendio
+// que el alumno cite en su texto (antes, si citaba a un autor de otra pregunta o de otro paradigma, su obra no aparecía).
+export function refsParaMarcar(T, D, LAB, hasta) {
+  const sug = refsSugeridas(D, LAB, hasta, T), ya = new Set(sug.map(r => r.id));
+  const cit = citasDe(textoHasta(T, D, hasta)).map(c => palabrasAutor(c.quien));
+  const extra = (LAB.autores || []).flatMap(a => (a.refs || []).map((r, i) => ({ id: `${a.id}-${i}`, apa: r.apa })))
+    .filter(r => !ya.has(r.id) && (w => w.length && cit.some(c => c.some(x => w.includes(x))))(autorDeRef(r.apa)));
+  return [...sug, ...extra];
+}
+// Obras del compendio que el alumno cita (mismo autor y mismo año) pero todavía no ha marcado.
+export function refsCitadasSinMarcar(T, D, LAB, hasta) {
+  const S = new Set((T.refs || {}).sel || []), cit = citasDe(textoHasta(T, D, hasta));
+  return refsParaMarcar(T, D, LAB, hasta).filter(r => !S.has(r.id) && cit.some(c => {
+    const w = palabrasAutor(c.quien), an = c.anio.match(/\d{4}/g) || [], ap = autorDeRef(r.apa), ys = aniosDeRef(r.apa);
+    return w.some(x => ap.includes(x)) && an.some(y => ys.includes(y)); }));
+}
+// «Otras referencias»: una por renglón. Si pegaron varias en el mismo renglón, se separan donde empieza otra
+// («. Apellido, N. (año)»), para que cada obra cuente y se revise por separado.
+export function partirRefs(texto) {
+  const INI = /(?<=[.)\]]|\bhttps?:\/\/\S+)\s+(?=(?:[A-ZÁÉÍÓÚÑ][\wáéíóúñü'-]+\s+){0,3}[A-ZÁÉÍÓÚÑ][\wáéíóúñü'-]+,\s+(?:[A-ZÁÉÍÓÚÑ]\.\s?(?:-?[A-ZÁÉÍÓÚÑ]\.\s?)*)[^()]{0,120}?\(\s*(?:\d{4}|s\.\s?f\.))/g;
+  return String(texto || '').split('\n').flatMap(l => l.split(INI)).map(x => x.trim()).filter(Boolean);
+}
 export function refsElegidas(T, D, LAB, hasta) {
   const refs = T.refs || {}, S = new Set(refs.sel || []);
-  return [...refsSugeridas(D, LAB, hasta, T).filter(r => S.has(r.id)).map(r => r.apa), ...String(refs.otras || '').split('\n').map(x => x.trim()).filter(Boolean)];
+  return [...refsParaMarcar(T, D, LAB, hasta).filter(r => S.has(r.id)).map(r => r.apa), ...partirRefs(refs.otras)];
 }
 // Lo que entra al Word de cada entrega.
 export function textosDe(T, D, ent) {
@@ -113,6 +139,9 @@ export function citasDe(texto) {
   // Parentética: (Apellido, 2004) · (A, 2000; B y C, 2001)
   const P = /\(([^()]*\d{4}[^()]*)\)/g;
   while ((m = P.exec(t))) m[1].split(';').forEach(seg => { const k = seg.match(new RegExp(`^\\s*([^,]+?),\\s*${ANIO}`)); if (k) out.push({ quien: k[1].trim(), anio: k[2] }); });
+  // «Según Dilthey (1949)», «Como Weber (1973)»: la palabra de enlace con mayúscula no es parte del nombre.
+  const ENLACE = new Set([...NO_AUTOR, 'asi', 'tambien', 'ademas', 'incluso', 'luego', 'pues', 'por', 'sin', 'sobre', 'tal', 'ya', 'retomando', 'siguiendo', 'autores', 'autor']);
+  out.forEach(c => { const w = c.quien.split(/\s+/); while (w.length > 1 && ENLACE.has(sinAcento(w[0]).replace(/[^a-zñ]/g, ''))) w.shift(); c.quien = w.join(' '); });
   return out.filter(c => palabrasAutor(c.quien).length);
 }
 export function revisarCitas(textos, refs) {

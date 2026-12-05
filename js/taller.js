@@ -5,7 +5,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import { getFirestore, doc, getDoc, getDocFromServer, setDoc, collection, getDocs, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import { firebaseConfig } from "./firebase-config.js";
-import { wordTaller, APARTADOS, ENTREGAS, TITULOS, numsDe, hastaDe, tieneCita, esArticulo, refsSugeridas, refsElegidas, revisarCitas, textosDe, huella, estadoEntrega, porcentajePlataforma } from "./taller-word.js?v=2026120101";
+import { wordTaller, APARTADOS, ENTREGAS, TITULOS, numsDe, hastaDe, tieneCita, esArticulo, refsParaMarcar, refsCitadasSinMarcar, refsElegidas, revisarCitas, textosDe, huella, estadoEntrega, porcentajePlataforma } from "./taller-word.js?v=2026120401";
 
 const db = getFirestore(initializeApp(firebaseConfig));
 const SESSION_KEY = 'ep_sesion_alumno';
@@ -1058,7 +1058,7 @@ function pintarGuiada(ent) {
 }
 function pintarFinal(ent, cuerpo, ir) {
   const E = ENTREGAS[ent], hasta = hastaDe(D, ent), NS = NUMS(ent), todas = D.preguntas.filter(p => p.n <= hasta).map(p => p.n);
-  const sug = refsSugeridas(D, LAB, hasta, T), S = new Set(T.refs.sel);
+  const sug = refsParaMarcar(T, D, LAB, hasta), S = new Set(T.refs.sel);
   const md2 = t => esc(t).replace(/\*([^*]+)\*/g, '<i>$1</i>');
   T.introPasos = T.introPasos || INTRO.map(() => '');
   cuerpo.innerHTML = `<article class="t-preg e1">
@@ -1070,7 +1070,9 @@ function pintarFinal(ent, cuerpo, ir) {
     <h4 class="e1-h">📚 Referencias</h4>
     <p class="lab-ayuda">¿Dudas con el formato? <a href="curso-apa.html" target="_blank" rel="noopener">Curso de APA 7 y generador de referencias</a>.</p>
     <p class="lab-ayuda">${esc(D.entregas[ent].nombre)} pide <b>al menos ${E.minRefs} referencias en APA 7</b>${E.minArticulos ? `, de ellas <b>al menos ${E.minArticulos} artículos académicos</b> (de revista, con volumen y número o DOI)` : ''}. Marca las obras de los autores que citaste (vienen del compendio, ya en formato APA) y agrega las que tú encontraste, una por renglón.</p>
+    <p class="lab-ayuda">⚠️ Solo cuentan las que tienen la palomita ☑. Que una obra aparezca en esta lista no significa que ya esté en tus referencias.</p>
     <div class="e1-refs">${sug.map(r => `<label><input type="checkbox" data-r="${r.id}" ${S.has(r.id) ? 'checked' : ''}> <span>${md2(r.apa)}</span></label>`).join('')}</div>
+    <div id="fin-marcar-box" hidden><button type="button" class="btn-lab-l" id="fin-marcar">✅ Marcar las obras que cité</button><p class="lab-ayuda" id="fin-marcar-txt"></p></div>
     <label class="e1-sub"><span><b>Otras referencias</b><small>Una por renglón, en APA 7. Para poner un título en cursivas, enciérralo entre asteriscos: *Título del libro*. Un artículo: Apellido, N. (año). Título del artículo. *Nombre de la revista*, *volumen*(número), páginas. https://doi.org/…</small></span><textarea id="e1-otras" rows="4">${esc(T.refs.otras || '')}</textarea></label>
     <div class="e1-guardar"><button type="button" class="btn-lab-l" id="fin-save">💾 Guardar${E.intro ? ' introducción y' : ''} referencias</button><p class="e1-save-msg" id="fin-save-msg"></p></div>
     <h4 class="e1-h">Antes de entregar</h4><ul class="e1-checks" id="e1-rev"></ul>
@@ -1097,7 +1099,12 @@ function pintarFinal(ent, cuerpo, ir) {
     textosDe(T, D, ent).forEach(([n, t]) => { if (/(^|\s)…(\s|\.|$)/.test(t || '')) huecos.push(n === 'intro' ? 'introducción' : n); String(t || '').split(/(?<=[.!?])\s+/).forEach(o => { const k = o.toLowerCase().replace(/[^a-záéíóúñü0-9 ]/g, '').replace(/\s+/g, ' ').trim(); if (k.split(' ').length < 8) return; if (visto.has(k)) rep.add(n === 'intro' ? 'introducción' : n).add(visto.get(k)); else visto.set(k, n === 'intro' ? 'introducción' : n); }); });
     L.push([!rep.size, rep.size ? `Hay oraciones repetidas en: ${[...rep].join(', ')}. Deja cada idea una sola vez.` : 'Sin oraciones repetidas ✓']);
     if (huecos.length) L.push([false, `Quedaron puntos suspensivos «…» sin llenar en: ${huecos.join(', ')} (¿te faltó escribir tu tema en la Etapa 1?).`]);
-    L.push([!rc.sinRef.length, rc.sinRef.length ? `Citas sin su referencia en la lista: ${rc.sinRef.join(', ')}. Agrega la obra a tus referencias o, si no la leíste, quita la cita.` : 'Cada autor que citas está en tus referencias ✓']);
+    // Las que ya están en la lista de arriba (mismo autor y año) solo hay que marcarlas; las demás hay que escribirlas.
+    const porMarcar = refsCitadasSinMarcar(T, D, LAB, hasta), faltanRef = porMarcar.length ? revisarCitas(textosDe(T, D, ent).map(([, t]) => t), [...refs, ...porMarcar.map(x => x.apa)]).sinRef : rc.sinRef;
+    const mb = $('#fin-marcar-box'); mb.hidden = !porMarcar.length;
+    if (porMarcar.length) $('#fin-marcar-txt').textContent = `Citas ${porMarcar.length === 1 ? 'una obra que ya está' : `${porMarcar.length} obras que ya están`} en la lista, pero sin palomita. Este botón ${porMarcar.length === 1 ? 'la marca' : 'las marca'} por ti.`;
+    if (porMarcar.length) L.push([false, `Citas obras que están en la lista de arriba, pero no las marcaste: ${porMarcar.map(x => x.apa.replace(/\*/g, '').split(')')[0] + ')').join('; ')}. Toca «Marcar las obras que cité».`]);
+    L.push([!faltanRef.length, faltanRef.length ? `Citas cuya obra no está en tus referencias: ${faltanRef.join(', ')}. Escríbela en «Otras referencias», una por renglón, con el mismo año que pusiste en la cita. Si el autor sí está en la lista de arriba pero con otro año, es otra edición: cambia el año de tu cita por el de esa obra. Si no la leíste, quita la cita.` : 'Cada autor que citas está en tus referencias ✓']);
     L.push([!rc.sinCitar.length, rc.sinCitar.length ? `Referencias que no citas en tu texto: ${rc.sinCitar.join('; ')}. Cítalas o desmárcalas: en APA solo va lo que citaste.` : 'Todas tus referencias están citadas en el texto ✓']);
     if (rc.dobleAnio && rc.dobleAnio.length) L.push([false, `En la lista de referencias va un solo año, el de la edición que leíste, y al final «(Obra original publicada en…)». Corrige: ${rc.dobleAnio.join('; ')}. Los dos años juntos (1934/2008) solo van en la cita dentro del texto.`]);
     if (rc.repetidas && rc.repetidas.length) L.push([false, `Esta obra está dos veces en tu lista: ${rc.repetidas.join('; ')}. Deja solo una.`]);
@@ -1131,6 +1138,12 @@ function pintarFinal(ent, cuerpo, ir) {
   }
   $$('.e1-refs input', cuerpo).forEach(ch => ch.addEventListener('change', () => { const set = new Set(T.refs.sel); ch.checked ? set.add(ch.dataset.r) : set.delete(ch.dataset.r); T.refs.sel = [...set]; cambio(); rev(); }));
   $('#e1-otras').addEventListener('input', ev => { T.refs.otras = ev.target.value; cambio(); rev(); });
+  $('#fin-marcar').addEventListener('click', () => {
+    const ids = refsCitadasSinMarcar(T, D, LAB, hasta).map(x => x.id); if (!ids.length) return;
+    T.refs.sel = [...new Set([...(T.refs.sel || []), ...ids])];
+    $$('.e1-refs input', cuerpo).forEach(ch => { if (ids.includes(ch.dataset.r)) ch.checked = true; });
+    cambio(); rev();
+  });
   $('#e1-ant').addEventListener('click', () => ir(NS.length - 1));
   $('#e1-word').addEventListener('click', () => descargarWord(ent));
   $('#fin-save').addEventListener('click', () => guardarComprobado($('#fin-save'), '#fin-save-msg', R => mismo(R.intro, T.intro) && igualJ(R.refs || {}, T.refs || {})));
@@ -1232,7 +1245,7 @@ function etapaEnsayo(c) {
       [enR, `${total.toLocaleString('es-MX')} palabras en total (mínimo 2,500)`],
       [!sinCita.length, sinCita.length ? `Respuestas sin cita (Autor, año): ${sinCita.join(', ')}` : 'Todas las respuestas tienen al menos una cita'],
       [!rep.size, rep.size ? `Ideas repetidas, la misma oración en: ${[...rep].join(', ')}. Al juntar todo se nota: deja cada idea una sola vez.` : 'Sin oraciones repetidas'],
-      [!rc.sinRef.length, rc.sinRef.length ? `Citas sin su referencia en la lista: ${rc.sinRef.join(', ')}` : 'Cada autor que citas está en tus referencias'],
+      [!rc.sinRef.length, rc.sinRef.length ? `Citas sin su referencia en la lista: ${rc.sinRef.join(', ')}. Arréglalo en «Referencias y entrega final»: las que vienen del compendio se marcan con un botón y las demás se escriben en «Otras referencias».` : 'Cada autor que citas está en tus referencias'],
       [refs.length >= E.minRefs && refs.filter(esArticulo).length >= E.minArticulos, `${refs.length} referencia${refs.length === 1 ? '' : 's'}, ${refs.filter(esArticulo).length} de ellas artículos académicos (mínimo ${E.minRefs}, con ${E.minArticulos} artículos)`],
       [!!(T.ensayo.titulo || '').trim(), (T.ensayo.titulo || '').trim() ? 'Tu ensayo tiene título propio' : 'Ponle un título propio a tu ensayo'],
     ];
