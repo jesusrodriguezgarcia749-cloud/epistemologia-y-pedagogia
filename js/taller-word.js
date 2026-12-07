@@ -44,7 +44,10 @@ function idsBrujula(LAB, T) {
 }
 export function refsSugeridas(D, LAB, hasta, T) {
   const ids = [...new Set([...D.preguntas.filter(p => p.n <= hasta).flatMap(p => p.autores), ...(hasta >= 4 ? idsBrujula(LAB, T) : [])])];
-  return ids.flatMap(id => ((LAB.autores.find(a => a.id === id) || {}).refs || []).map((r, i) => ({ id: `${id}-${i}`, apa: r.apa })));
+  // Obras que cita el borrador de la brújula y no están en el compendio (Hernández Sampieri y Mendoza, Elliott).
+  const cl = T && T.brujula && T.brujula.clave, pf = cl && LAB.brujula ? LAB.brujula.perfiles[cl] : null;
+  const bru = hasta >= 4 && pf ? (pf.refs || []).map((r, i) => ({ id: `bru-${cl}-${i}`, apa: r.apa })) : [];
+  return [...ids.flatMap(id => ((LAB.autores.find(a => a.id === id) || {}).refs || []).map((r, i) => ({ id: `${id}-${i}`, apa: r.apa }))), ...bru];
 }
 // Texto que escribió el alumno hasta esa pregunta (respuestas, introducción y párrafos de enlace): sirve para saber a quién cita.
 const textoHasta = (T, D, hasta) => [T.intro || '', ...Object.values((T.ensayo || {}).puentes || {}), ...D.preguntas.filter(p => p.n <= hasta).map(p => (T.respuestas || {})[p.n] || '')].join('\n');
@@ -74,7 +77,18 @@ export function partirRefs(texto) {
 }
 export function refsElegidas(T, D, LAB, hasta) {
   const refs = T.refs || {}, S = new Set(refs.sel || []);
-  return [...refsParaMarcar(T, D, LAB, hasta).filter(r => S.has(r.id)).map(r => r.apa), ...partirRefs(refs.otras)];
+  const todas = [...refsParaMarcar(T, D, LAB, hasta).filter(r => S.has(r.id)).map(r => r.apa), ...partirRefs(refs.otras)];
+  // La lista de referencias es una sola para las tres entregas. En la Entrega 1 y la 2 solo van las obras citadas
+  // hasta esa pregunta: las que el alumno usa en preguntas posteriores no deben salir como «no citadas».
+  return hasta >= Math.max(...D.preguntas.map(p => p.n)) ? todas : citadasEn(todas, D.preguntas.filter(p => p.n <= hasta).map(p => (T.respuestas || {})[p.n] || '').join('\n'));
+}
+// Las referencias de la lista cuyo autor aparece citado en el texto (con alguno de sus años, si la cita lo trae).
+function citadasEn(refs, texto) {
+  const citas = citasDe(texto), todo = sinAcento(texto);
+  return refs.filter(r => { const t = String(r).replace(/\*/g, ''), pri = palabrasAutor(t.split('(')[0])[0]; if (!pri) return true;
+    const anios = t.match(/\b(1[5-9]|20)\d{2}\b/g) || [], deEl = citas.filter(c => palabrasAutor(c.quien).includes(pri));
+    if (deEl.length) return deEl.some(c => { const an = c.anio.match(/\d{4}/g) || []; return !an.length || !anios.length || an.some(y => anios.includes(y)); });
+    return new RegExp(`\\b${pri}\\b`).test(todo); });
 }
 // Lo que entra al Word de cada entrega.
 export function textosDe(T, D, ent) {
