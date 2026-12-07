@@ -8,9 +8,14 @@ export const AUTO_DESDE = '2026-11-19';
 export const FIN_P2 = '2026-11-23';             // clases hasta esta fecha cuentan para el Parcial 2; después, para el Final
 export const parcialDe = fecha => (fecha && fecha > FIN_P2 ? 'final' : 'p2');
 export const esAuto = a => !!(a && a.fecha && a.fecha >= AUTO_DESDE);
+// Reapertura general (7 de diciembre de 2026): las tareas del bloque del Examen Final se abren otra vez
+// para todo el grupo hasta el martes 8 de diciembre a las 17:00. Pasada esa hora, todo vuelve a sus reglas.
+export const REAPERTURA = { hasta: '2026-12-08T17:00' };
+export const enReapertura = (a, ahora = Date.now()) => !!(a && a.fecha && parcialDe(a.fecha) === 'final' && ahora < Date.parse(REAPERTURA.hasta));
 const tiene = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);
 // Fecha límite general de la tarea ('' = sin fecha límite).
 export function cierreDe(est, a) {
+  if (enReapertura(a)) return REAPERTURA.hasta;
   if (tiene(est, 'cierre')) return est.cierre || '';
   if (a && a.cierre) return a.cierre;   // cierre fijado en tareas-datos.js (clase recorrida o tarea para casa)
   return esAuto(a) ? a.fecha + 'T23:59' : '';
@@ -22,6 +27,7 @@ export function prorrogaDe(est, alumnoId, ahora = Date.now()) {
 }
 export function estaAbierta(est, a, alumnoId, ahora = Date.now()) {
   if (prorrogaDe(est, alumnoId, ahora)) return true;
+  if (enReapertura(a)) return true;
   if (est && est.abierta === false) return false;
   const c = cierreDe(est, a);
   return !(c && ahora > Date.parse(c));
