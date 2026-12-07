@@ -824,6 +824,9 @@ ENTREGAS_PROYECTO.forEach(entrega => { on(`btn-guardar-${entrega}`, 'click', () 
 const TIPOS_WORD = ['cuadro'];
 const CLASE_NOMBRE_ZIP = 'Epistemología y Pedagogía';
 const CT = { cols: [], datos: {}, enCat: new Set(), grupo: null, dlg: null };
+// Última vez que el alumno guardó cambios en el taller (T.actualizado), para ver quién corrigió hoy.
+const ctEdicion = T => { const t = T && T.actualizado, d = t && t.toDate ? t.toDate() : typeof t === 'number' ? new Date(t) : null; if (!d || isNaN(d)) return null;
+  return { hoy: d.toDateString() === new Date().toDateString(), hora: d.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' }), txt: d.toLocaleString('es-MX', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) }; };
 const ctFecha = t => { const d = t && t.toDate ? t.toDate() : typeof t === 'number' ? new Date(t) : t ? new Date(t) : null; return d && !isNaN(d) ? d.toLocaleDateString('es-MX', { day: 'numeric', month: 'short' }) : ''; };
 const ctNorm = t => String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 on('ct-busca', 'input', () => ctFiltrar());
@@ -916,6 +919,8 @@ function ctCelda(c, x) {
   if (c.tipo === 'proyecto') {
     const nCit = x.rc ? x.rc.sinRef.length + x.rc.sinCitar.length : 0;
     est = x.es.entregada ? `<span class="ct-ok" title="${x.es.modificada ? 'Lo cambió después de entregarlo' : 'Entregado'}">${x.es.modificada ? '✏️' : '✓'} ${ctFecha(x.es.t)}</span>` : x.importado ? `<span class="ct-ok" title="Subió su Word">📥 ${ctFecha(x.importado.t)}</span>` : x.av ? `<span class="ct-proc">✎ ${x.av}/${x.tot}</span>` : '<span class="ct-nada">—</span>';
+    const ed = ctEdicion(x.T);
+    if (ed && ed.hoy) est += ` <span class="ct-hoy" title="Lo editó hoy a las ${ed.hora}">🆕 hoy</span>`;
     if (nCit) est += ` <span title="${nCit} cita${nCit === 1 ? '' : 's'} o referencia${nCit === 1 ? '' : 's'} que no coinciden: toca para ver">📎</span>`;
   } else {
     est = x.entregado ? `<span class="ct-ok">✓ ${ctFecha(x.entregado.t)}</span>` : x.word ? '<span class="ct-proc">✎ sin entregar</span>' : '<span class="ct-nada">—</span>';
@@ -1067,6 +1072,7 @@ function ctAbrir(c, alId) {
   if (c.tipo === 'proyecto') {
     const pl = x.T.plat || {}, cp = Object.entries(pl).filter(([n, v]) => v > 50 && numsDe(TALLER_DATA, c.ent).includes(Number(n))).map(([n]) => n);
     info = `<p><b>Pregunta de investigación:</b> ${e((x.d && x.d.pregunta) || '—')}</p>
+      ${ctEdicion(x.T) ? `<p><b>Última edición:</b> ${e(ctEdicion(x.T).txt)}${ctEdicion(x.T).hoy ? ' · 🆕 hoy' : ''}</p>` : ''}
       <p><b>Avance:</b> ${x.av} de ${x.tot} preguntas${x.es.entregada ? ` · ${x.es.modificada ? '✏️ la cambió después de entregarla' : '✓ entregada'} el ${e(ctFecha(x.es.t))}` : x.importado ? ` · 📥 subió su Word el ${e(ctFecha(x.importado.t))}` : ' · sin entregar'}</p>
       ${x.rc && x.rc.sinRef.length ? `<p class="ct-alerta">📎 Cita a autores que no están en sus referencias: ${e(x.rc.sinRef.join(', '))}</p>` : ''}
       ${x.rc && x.rc.sinCitar.length ? `<p class="ct-alerta">📎 Referencias que no cita en el texto: ${e(x.rc.sinCitar.join('; '))}</p>` : ''}
