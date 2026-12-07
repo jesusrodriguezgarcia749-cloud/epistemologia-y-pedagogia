@@ -195,7 +195,7 @@ function renderParciales() {
         filaRubro(NOMBRES_ENTREGA_PROYECTO.entrega1, r.proyecto.detalle.entrega1.pts, r.proyecto.detalle.entrega1.tope, r.proyecto.detalle.entrega1.calificacion !== null ? `${r.proyecto.detalle.entrega1.calificacion}/10` : 'sin capturar') +
         filaRubro(NOMBRES_ENTREGA_PROYECTO.entrega2, r.proyecto.detalle.entrega2.pts, r.proyecto.detalle.entrega2.tope, r.proyecto.detalle.entrega2.calificacion !== null ? `${r.proyecto.detalle.entrega2.calificacion}/10` : 'sin capturar') +
         filaRubro(NOMBRES_ENTREGA_PROYECTO.entregaFinal, r.proyecto.detalle.entregaFinal.pts, r.proyecto.detalle.entregaFinal.tope, r.proyecto.detalle.entregaFinal.calificacion !== null ? `${r.proyecto.detalle.entregaFinal.calificacion}/10` : 'sin capturar') +
-        filaRubro('Tareas y Participación', r.tareasParticipacion.pts, r.tareasParticipacion.tope) +
+        (r.tareasParticipacion.desglose ? filaRubro('Tareas (clase del 1 de diciembre)', r.tareasParticipacion.desglose.tareas.pts, 10) + filaRubro('Participación (actividades de repaso)', r.tareasParticipacion.desglose.participacion.pts, 5) : filaRubro('Tareas y Participación', r.tareasParticipacion.pts, r.tareasParticipacion.tope)) +
         filaRubro('Asistencia', r.asistencia.pts, r.asistencia.tope, textoAsistencia(r.asistencia));
     } else if (r.externa) {
       filasDetalle =

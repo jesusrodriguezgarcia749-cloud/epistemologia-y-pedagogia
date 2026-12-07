@@ -1950,7 +1950,7 @@ async function mostrarResumenAlumno(alumno) {
           filaRubro('Ensayo — Entrega 1', r.proyecto.detalle.entrega1.pts, r.proyecto.detalle.entrega1.tope) +
           filaRubro('Ensayo — Entrega 2', r.proyecto.detalle.entrega2.pts, r.proyecto.detalle.entrega2.tope) +
           filaRubro('Ensayo — Entrega final', r.proyecto.detalle.entregaFinal.pts, r.proyecto.detalle.entregaFinal.tope) +
-          filaRubro('Tareas y Participación', r.tareasParticipacion.pts, r.tareasParticipacion.tope) +
+          (r.tareasParticipacion.desglose ? filaRubro('Tareas (clase del 1 de diciembre)', r.tareasParticipacion.desglose.tareas.pts, 10) + filaRubro('Participación (actividades de repaso)', r.tareasParticipacion.desglose.participacion.pts, 5) : filaRubro('Tareas y Participación', r.tareasParticipacion.pts, r.tareasParticipacion.tope)) +
           filaRubro(`Asistencia (${textoAsistencia(r.asistencia)})`, r.asistencia.pts, r.asistencia.tope) +
           `<details class="prog-detalle-bloque" style="margin-top:8px;"><summary>Ver fechas — Tareas, Participación y Asistencia</summary>${listaDetalleHTML([...r.tareasParticipacion.lista], 'Sin capturas.', true)}<p class="field-hint" style="margin:10px 0 2px;">Asistencia:</p>${asistenciaHTML(r.asistencia)}</details>`;
       } else if (r.externa) {

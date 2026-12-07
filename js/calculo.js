@@ -5,8 +5,8 @@
 // Esquema (ponderaciones institucionales de ITES, "Criterios para exámenes"):
 //   Parcial 1 y Parcial 2: Examen o proyecto 40% + Tareas y/o libretas 25%
 //              + Participación 25% + Asistencia 5% + Uniformes 5%
-//   Examen Final (escolarizado): Examen o proyecto 80% + Tareas y
-//              participación 15% + Asistencia 5%. El 80% se reparte en
+//   Examen Final (escolarizado): Examen o proyecto 80% + Tareas 10%
+//              + Participación 5% (actividades de repaso) + Asistencia 5% (una falta la pierde). El 80% se reparte en
 //              Examen 40% + Ensayo final 40% ("El quehacer científico de
 //              la pedagogía"), que se acumula en tres entregas:
 //       Entrega 1: tesis y esquema del ensayo   -> 15 de los 40 puntos
@@ -301,22 +301,27 @@ function calcularParcialBase(parcial, datos) {
     const fraccionClase = Math.min(participacionTotal, metaTotal) / metaTotal;
     // Las actividades de repaso del bloque solo pueden SUBIR la participación, nunca bajarla.
     const actFinal = ACTIVIDADES_PARCIAL.final ? calcularActividades(datos.actividades, ACTIVIDADES_PARCIAL.final, 1) : null;
-    const fraccionPart = actFinal
-      ? Math.max(fraccionClase, (fraccionClase * PARTICIPACION_MIXTA.clase + actFinal.pts * PARTICIPACION_MIXTA.actividades) / (PARTICIPACION_MIXTA.clase + PARTICIPACION_MIXTA.actividades))
-      : fraccionClase;
+    // Desde el 7 de diciembre (decisión del docente): Tareas 10 pts, solo las tareas de la clase del bloque final
+    // (catálogo del Final), y Participación 5 pts, solo de las actividades de repaso de los temas del bloque.
     const hayTareas = todoElCatalogo.length > 0;
     const fraccionTareas = (rTareas.promedio === null ? 0 : rTareas.promedio) / 10;
-    const fraccion = hayTareas ? (fraccionTareas + fraccionPart) / 2 : fraccionPart;
+    const ptsTareas = (hayTareas ? fraccionTareas : (actFinal ? actFinal.pts : fraccionClase)) * 10;
+    const ptsPart = (actFinal ? actFinal.pts : fraccionClase) * 5;
     const tareasParticipacion = {
-      pts: fraccion * tope.tareasParticipacion,
+      pts: ptsTareas + ptsPart,
       tope: tope.tareasParticipacion,
       lista: [...todasLasTareas, ...partFinal],
       tareas: rTareas,
       participacion: { cantidad: participacionTotal, meta: metaTotal },
       actividades: actFinal,
+      desglose: { tareas: { pts: ptsTareas, tope: 10 }, participacion: { pts: ptsPart, tope: 5 } },
     };
     const examen = calcularExamen((datos.examenes || {}).final, tope.examen);
-    const asistencia = calcularAsistencia(asistenciaDelParcial, tope.asistencia);
+    // Asistencia del Final (decisión del docente, 7 de diciembre): solo cuentan las clases del bloque final;
+    // con una sola falta sin justificar se pierden los 5 puntos completos.
+    const asisBase = calcularAsistencia(asistenciaDelParcial, tope.asistencia);
+    const conFalta = asistenciaDelParcial.some(a => a.estado === 'falta');
+    const asistencia = conFalta ? { ...asisBase, pts: 0, perdida: true } : asisBase;
     const proyecto = calcularProyecto(datos.proyecto);
     const total = tareasParticipacion.pts + examen.pts + asistencia.pts + proyecto.pts;
     return { parcial, total, examen, tareasParticipacion, asistencia, proyecto };
@@ -393,7 +398,7 @@ export const ETQ_ASIS = { presente: 'Asistió', retardo: 'Retardo', justificado:
 export function textoAsistencia(a) {
   const n = Math.round((a.presentes || 0) * 100) / 100;
   const fal = (a.lista || []).filter(r => r.estado === 'falta').length, ret = (a.lista || []).filter(r => r.estado === 'retardo').length;
-  return a.total ? `${(a.lista || []).length - fal} de ${a.total} clases${fal ? ` · ${fal} falta${fal === 1 ? '' : 's'}` : ''}${ret ? ` · ${ret} retardo${ret === 1 ? '' : 's'}` : ''}` : 'sin listas tomadas';
+  return a.total ? `${(a.lista || []).length - fal} de ${a.total} clases${fal ? ` · ${fal} falta${fal === 1 ? '' : 's'}` : ''}${ret ? ` · ${ret} retardo${ret === 1 ? '' : 's'}` : ''}${a.perdida ? ' · con una falta se pierde la asistencia del Final' : ''}` : 'sin listas tomadas';
 }
 export function asistenciaHTML(a) {
   const L = a.lista || [];
