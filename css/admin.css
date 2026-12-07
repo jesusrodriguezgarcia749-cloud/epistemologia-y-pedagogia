@@ -990,3 +990,12 @@ html[data-theme="dark"] .ct-cat-si { color:#8FD19E; } html[data-theme="dark"] .c
 .td-parcial.fin { background: #f9eeda; color: #7a4b00; }
 [data-theme="dark"] .td-parcial.p2 { background: #1f3550; color: #cfe3fa; }
 [data-theme="dark"] .td-parcial.fin { background: #4a3510; color: #f6dfb3; }
+
+/* Tareas agrupadas por bloque */
+.td-bloque { border: 2px solid #c9d6e6; border-radius: 14px; padding: 6px 14px 12px; margin: 14px 0; }
+.td-bloque.final { border-color: #e0b665; background: rgba(249, 238, 218, .35); }
+.td-bloque.p2 { border-color: #9fbbe0; background: rgba(231, 241, 251, .35); }
+.td-bloque > summary { cursor: pointer; padding: 8px 0; list-style-position: inside; }
+.td-bloque-tit { font-size: 1.2em; font-weight: 800; }
+[data-theme="dark"] .td-bloque.final { background: rgba(74, 53, 16, .35); }
+[data-theme="dark"] .td-bloque.p2 { background: rgba(31, 53, 80, .35); }
