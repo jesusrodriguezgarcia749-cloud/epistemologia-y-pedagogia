@@ -317,11 +317,9 @@ function calcularParcialBase(parcial, datos) {
       desglose: { tareas: { pts: ptsTareas, tope: 10 }, participacion: { pts: ptsPart, tope: 5 } },
     };
     const examen = calcularExamen((datos.examenes || {}).final, tope.examen);
-    // Asistencia del Final (decisión del docente, 7 de diciembre): solo cuentan las clases del bloque final;
-    // con una sola falta sin justificar se pierden los 5 puntos completos.
-    const asisBase = calcularAsistencia(asistenciaDelParcial, tope.asistencia);
-    const conFalta = asistenciaDelParcial.some(a => a.estado === 'falta');
-    const asistencia = conFalta ? { ...asisBase, pts: 0, perdida: true } : asisBase;
+    // Asistencia del Final (decisión del docente, 7 de diciembre): solo cuentan las clases del bloque final
+    // y se reparte en proporción: con dos clases, las dos son 5 puntos, una es 2.5 y ninguna es 0.
+    const asistencia = calcularAsistencia(asistenciaDelParcial, tope.asistencia);
     const proyecto = calcularProyecto(datos.proyecto);
     const total = tareasParticipacion.pts + examen.pts + asistencia.pts + proyecto.pts;
     return { parcial, total, examen, tareasParticipacion, asistencia, proyecto };
