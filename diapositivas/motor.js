@@ -525,13 +525,19 @@
           .pz-mapa{grid-template-columns:1.7fr 1fr!important}
           .pz-mapa .lugar text{font-size:14px!important}.pz-mapa .rot{font-size:12px!important}
           .reveal .slides img,.reveal .slides svg,.reveal .slides table.tabla{cursor:zoom-in}
-          .pz-fig{position:relative}.pz-fig::after,.d-tablaPasos table.tabla+.pista::before{content:"🔍 Toca para ver en grande";display:block;font:600 15px "Public Sans",sans-serif;color:var(--gris);text-align:center;margin-top:4px}
+          .pz-fig{position:relative}.pz-fig::after,.d-tablaPasos table.tabla+.pista::before{content:"🔍 Toca el diagrama, la tabla o el texto para verlo en grande";display:block;font:600 15px "Public Sans",sans-serif;color:var(--gris);text-align:center;margin-top:4px}
           .d-tablaPasos table.tabla+.pista::before{text-align:left;margin:0 0 2px}
           .lupa-cap .lupa-tabla{background:#fff;max-width:96vw;max-height:94vh;overflow:auto;border-radius:6px;padding:1.2vh 1.2vw}
           .lupa-cap table{font-family:"Public Sans",sans-serif;font-size:clamp(15px,2.3vw,26px);border-collapse:collapse;width:100%}
           .lupa-cap table th,.lupa-cap table td{padding:.45em .6em;border-bottom:1px solid #ddd;text-align:left;vertical-align:top}
           .lupa-cap table th{background:#16213A;color:#fff}
           .lupa-cap .ph{display:none!important}
+          .reveal .slides .pz-tarjeta,.reveal .slides li,.reveal .slides p,.reveal .slides blockquote,.reveal .slides .col,.reveal .slides .caja,.reveal .slides .pr{cursor:zoom-in}
+          .lupa-texto{background:#fff;max-width:92vw;max-height:90vh;overflow:auto;padding:3vh 3.5vw;border-radius:10px;font-size:clamp(20px,3.6vw,38px);line-height:1.4;color:#16213A;text-align:left}
+          .lupa-texto.t{font-size:clamp(30px,6.2vw,64px);border-top:12px solid var(--c,#16213A)}
+          .lupa-texto>li{list-style:none}.lupa-texto ol,.lupa-texto ul{padding-left:1.2em}
+          .lupa-texto .pz-tarjeta,.lupa-texto .fragment,.lupa-texto .pz{opacity:1!important;visibility:visible!important;transform:none!important;position:static!important;box-shadow:none!important;border:0!important;padding:0!important;margin:0!important;background:none!important}
+          .lupa-texto .pz-tarjeta .ej{background:#F4EFE4!important;padding:.4em .6em!important;margin-top:.5em!important;border-left:5px solid var(--c,#16213A)!important}
           .lupa-cap{position:fixed;inset:0;z-index:99999;background:rgba(10,14,25,.92);display:flex;align-items:center;justify-content:center;cursor:zoom-out;padding:2vh 2vw}
           .lupa-cap img,.lupa-cap svg{max-width:96vw;max-height:94vh;width:auto;height:auto;background:#F7F1E6;border-radius:6px}
           .lupa-cap svg{width:96vw;height:94vh}
@@ -539,6 +545,16 @@
         document.head.appendChild(st);
         document.addEventListener('click', e => {
           const cap = document.querySelector('.lupa-cap'); if (cap) { cap.remove(); return; }
+          if (e.target.closest('a, button, input, textarea, select, iframe, video, .gl, .controls, .lupa-cap')) return;
+          // Texto: una tarjeta, un renglón de lista, un párrafo, una cita o una columna se abre grande para leerla en el celular.
+          const tx = e.target.closest('.reveal .slides .pz-tarjeta.pz-on, .reveal .slides .col, .reveal .slides .rep li') || e.target.closest('.reveal .slides .col, .reveal .slides .caja, .reveal .slides blockquote, .reveal .slides .pr, .reveal .slides li, .reveal .slides p');
+          if (tx && !e.target.closest('svg, table') && !tx.closest('.fragment:not(.visible)')) {
+            const c = document.createElement('div'); c.className = 'lupa-cap'; c.title = 'Toca para cerrar';
+            const w = document.createElement('div'); w.className = 'lupa-texto' + (tx.classList.contains('pz-tarjeta') ? ' t' : '');
+            const k = tx.cloneNode(true); k.querySelectorAll('.fragment:not(.visible), .pz:not(.pz-on), .pz-tick').forEach(n => n.remove());
+            const col = tx.style.getPropertyValue('--c'); if (col) w.style.setProperty('--c', col);
+            w.appendChild(k); c.appendChild(w); document.body.appendChild(c); return;
+          }
           const el = e.target.closest('.reveal .slides table.tabla, .reveal .slides img, .reveal .slides svg'); if (!el || el.closest('.qr, .no-lupa') || el.getBoundingClientRect().width < 60) return;
           const c = document.createElement('div'); c.className = 'lupa-cap'; c.title = 'Toca para cerrar';
           if (el.tagName === 'TABLE') { const w = document.createElement('div'); w.className = 'lupa-tabla'; w.appendChild(el.cloneNode(true)); c.appendChild(w); }
