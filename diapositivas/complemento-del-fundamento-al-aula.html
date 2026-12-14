@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Del fundamento al aula · Material complementario · Epistemología y Pedagogía</title>
+</head>
+<body>
+<!-- =====================================================================
+     MATERIAL COMPLEMENTARIO · Del fundamento al aula
+     Cómo se arma la Nueva Escuela Mexicana: la cadena que va de los fundamentos
+     del Plan de Estudio 2022 hasta la actividad y la evaluación de cada clase.
+     Material de estudio, sin fecha de clase. Ejemplo que recorre toda la
+     presentación: un proyecto de Español de primer grado de secundaria sobre
+     cartas personales («Mis sentimientos en el papel»).
+     Fuente principal: SEP (2022). Plan de Estudio para la educación preescolar,
+     primaria y secundaria 2022 (secciones 1, 6, 7 y 8).
+     Lo que va en "notas" solo lo ve el docente (tecla S, o ?docente al final).
+     ===================================================================== -->
+<script>
+/* ---------- Figuras que se reutilizan ---------- */
+const F = "font-family=\"Public Sans,sans-serif\"";
+const caja = (x, y, w, h, color, fondo, titulo, linea1, linea2) =>
+  `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="14" fill="${fondo}" stroke="${color}" stroke-width="4"/>` +
+  `<text x="${x + w / 2}" y="${y + (linea2 ? 30 : linea1 ? 34 : 42)}" text-anchor="middle" ${F} font-weight="700" font-size="16" fill="${color}">${titulo}</text>` +
+  (linea1 ? `<text x="${x + w / 2}" y="${y + (linea2 ? 52 : 58)}" text-anchor="middle" ${F} font-size="13" fill="#16213A">${linea1}</text>` : "") +
+  (linea2 ? `<text x="${x + w / 2}" y="${y + 72}" text-anchor="middle" ${F} font-size="13" fill="#16213A">${linea2}</text>` : "");
+
+// La cadena completa: ocho eslabones de arriba hacia abajo y la banda de los ejes a la derecha
+const ESLABONES = [
+  ["#16213A", "#E9E6F2", "Artículo 3.º y fundamentos", "marco filosófico-político · por qué y para qué"],
+  ["#8E5BA8", "#F1E8F6", "Plan de Estudio 2022", "perfil de egreso: la meta de toda la educación básica"],
+  ["#2E5E8C", "#E3EEF7", "Campos formativos y fases", "cuatro campos · secundaria es la fase 6"],
+  ["#3F7A4F", "#E6F2E8", "Programa sintético (SEP)", "contenidos y PDA por grado"],
+  ["#C98A2C", "#F7EEDB", "Programa analítico (la escuela)", "lectura de la realidad · contextualización · codiseño"],
+  ["#A63D2F", "#FBEAE6", "Planeación didáctica (el maestro)", "proyecto sociocrítico con su metodología"],
+  ["#6B4E2E", "#F3ECE3", "Actividad de aprendizaje", "lo que hace el alumno para lograr el PDA"],
+  ["#1F6F78", "#E2F1F2", "Evaluación formativa", "observar, retroalimentar y mejorar"]
+];
+const CADENA_SVG = `<svg viewBox="0 0 640 600" role="img" aria-label="La cadena curricular de la Nueva Escuela Mexicana, de los fundamentos a la evaluación">` +
+  ESLABONES.map(([c, f, t, s], i) => {
+    const y = 12 + i * 72;
+    return `<g data-paso="${i}" data-anim="resaltar">${i ? `<path d="M270,${y - 14} V${y - 2}" stroke="${c}" stroke-width="4"/>` : ""}<rect x="10" y="${y}" width="520" height="58" rx="14" fill="${f}" stroke="${c}" stroke-width="4"/><text x="270" y="${y + 25}" text-anchor="middle" ${F} font-weight="700" font-size="17" fill="${c}">${t}</text><text x="270" y="${y + 46}" text-anchor="middle" ${F} font-size="13.5" fill="#16213A">${s}</text></g>`;
+  }).join("") +
+  `<g data-paso="8" data-anim="resaltar"><rect x="550" y="12" width="80" height="562" rx="16" fill="#FFF6DD" stroke="#E9C46A" stroke-width="4"/><text transform="translate(596 293) rotate(-90)" text-anchor="middle" ${F} font-weight="700" font-size="18" fill="#8A6A12">Ejes articuladores: atraviesan todo</text></g></svg>`;
+
+// Un centro y cinco cajas alrededor (mismo trazo que la lectura epistemológica de la NEM, sesión 9)
+const ESTRELLA = (centro1, centro2, items, pie) => `<svg viewBox="0 0 640 440" role="img" aria-label="${centro1}: cinco elementos alrededor"><circle cx="320" cy="220" r="64" fill="#16213A"/><text x="320" y="214" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-weight="700" font-size="22" fill="#E9C46A">${centro1}</text><text x="320" y="240" text-anchor="middle" ${F} font-size="13" fill="#fff">${centro2}</text>` +
+  [[200, 12, 240, 86, "M320,156 V98"], [430, 110, 200, 86, "M378,196 L440,160"], [420, 290, 210, 86, "M370,258 L432,300"], [10, 290, 210, 86, "M270,258 L208,300"], [10, 110, 200, 86, "M262,196 L200,160"]]
+    .map(([x, y, w, h, linea], i) => { const [c, f, t, l1, l2] = items[i]; return `<g data-paso="${i}" data-anim="resaltar"><path d="${linea}" stroke="${c}" stroke-width="5"/>${caja(x, y, w, h, c, f, t, l1, l2)}</g>`; }).join("") +
+  (pie ? `<g data-paso="5" data-anim="subir"><rect x="90" y="394" width="460" height="40" rx="20" fill="#16213A"/><text x="320" y="420" text-anchor="middle" ${F} font-weight="700" font-size="15" fill="#E9C46A">${pie}</text></g>` : "") + `</svg>`;
+
+// Tres cajas de izquierda a derecha con flechas, y una franja al pie («|» parte el título en dos renglones)
+const TRES = (titulo, items, pie, alto = 200) => `<svg viewBox="0 0 640 ${alto + 110}" role="img" aria-label="${titulo}"><defs><marker id="fl3" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L9,5 L0,10z" fill="#16213A"/></marker></defs>` +
+  items.map(([c, f, t, lineas], i) => { const x = 10 + i * 215, tt = t.split("|"), y0 = tt.length > 1 ? 112 : 90; return `<g data-paso="${i}" data-anim="resaltar">${i ? `<path d="M${x - 22},${20 + alto / 2} H${x - 6}" stroke="#16213A" stroke-width="3" marker-end="url(#fl3)"/>` : ""}<rect x="${x}" y="20" width="190" height="${alto}" rx="14" fill="${f}" stroke="${c}" stroke-width="4"/>${tt.map((u, k) => `<text x="${x + 95}" y="${54 + k * 24}" text-anchor="middle" ${F} font-weight="700" font-size="19" fill="${c}">${u}</text>`).join("")}${lineas.map((l, k) => `<text x="${x + 95}" y="${y0 + k * 23}" text-anchor="middle" ${F} font-size="15.5" fill="#16213A">${l}</text>`).join("")}</g>`; }).join("") +
+  (pie ? `<g data-paso="${items.length}" data-anim="subir"><rect x="20" y="${alto + 44}" width="600" height="48" rx="24" fill="#16213A"/><text x="320" y="${alto + 74}" text-anchor="middle" ${F} font-weight="700" font-size="16" fill="#E9C46A">${pie}</text></g>` : "") + `</svg>`;
+
+const PRESENTACION = {
+  materia: "Epistemología y Pedagogía",
+
+  diapositivas: [
+    { tipo: "portadaDia",
+      tema: "Material complementario · Para estudiar y consultar",
+      dia: "Nueva Escuela Mexicana · Plan de Estudio 2022",
+      titulo: "Del fundamento al aula",
+      subtitulo: "Cómo se arma la Nueva Escuela Mexicana: de sus fundamentos epistemológicos hasta la actividad y la evaluación de una clase",
+      notas: "Material de consulta, no es una clase con horario. Sirve para estudiar por cuenta propia, para acompañar a docentes que empiezan y para próximos ciclos del curso. Recorre la cadena dos veces: primero de arriba hacia abajo, explicando cada eslabón; al final, con un mismo ejemplo de punta a punta." },
+
+    { tipo: "objetivos",
+      titulo: "Al terminar podrás",
+      intro: "La NEM no es una lista de formatos: es una **cadena** en la que cada pieza se explica por la de arriba. Si un eslabón se rompe, la clase queda suelta.",
+      puntos: [
+        "Explicar cómo del **artículo 3.º constitucional** se deriva el Plan de Estudio 2022 y sus **tres marcos**: filosófico-político, curricular y pedagógico.",
+        "Explicar los **fundamentos** del Plan 2022: paradigma, enfoque, perspectiva y las cinco ideas epistemológicas.",
+        "Describir la **estructura del plan**: perfil de egreso, ejes articuladores, campos formativos y fases.",
+        "Distinguir **programa sintético**, **programa analítico** y **planeación didáctica**.",
+        "Ligar cada **actividad de aprendizaje** con su **PDA** y con su **evaluación formativa**.",
+        "Revisar una planeación real y decir **qué eslabón falta**."
+      ],
+      pasoAPaso: true },
+
+    { tipo: "diagramaPasos",
+      titulo: "La cadena completa, de un vistazo",
+      intro: "Así se conecta todo. Avanza (→) y se enciende cada eslabón; al final, los ejes que lo atraviesan.",
+      svg: CADENA_SVG,
+      notas: "Esta es la figura que organiza toda la presentación. Se puede leer en dos sentidos: de arriba hacia abajo (el plan baja hasta el aula) y de abajo hacia arriba (cada evaluación se justifica en una actividad, la actividad en un PDA, y así hasta los fundamentos). La prueba de una buena planeación es poder recorrerla hacia arriba sin saltos.",
+      pasos: [
+        { num: "Eslabón 1", titulo: "Artículo 3.º y fundamentos", color: "#16213A", texto: "El **por qué** y el **para qué**: el derecho a la educación que manda la **Constitución** y la base filosófica y epistemológica del plan. Todo lo demás se desprende de aquí.", ejemplo: "La idea de que el conocimiento se construye **en comunidad** para **transformar** la realidad." },
+        { num: "Eslabón 2", titulo: "Plan de Estudio 2022", color: "#8E5BA8", texto: "El documento nacional. Su meta es el **perfil de egreso**: qué tipo de persona queremos al terminar la educación básica.", ejemplo: "Rasgo IX: se **comunica** en su lengua materna y en otros lenguajes." },
+        { num: "Eslabón 3", titulo: "Campos formativos y fases", color: "#2E5E8C", texto: "El plan agrupa las disciplinas en **cuatro campos** y organiza la educación básica en **seis fases**.", ejemplo: "Español está en **Lenguajes**; secundaria es la **fase 6**." },
+        { num: "Eslabón 4", titulo: "Programa sintético", color: "#3F7A4F", texto: "Lo publica la SEP. Trae los **contenidos** (el qué) y los **PDA** (cómo avanza el alumno, grado por grado).", ejemplo: "PDA de primero: **identifica** recursos literarios y los **emplea** en cartas personales y biografías." },
+        { num: "Eslabón 5", titulo: "Programa analítico", color: "#C98A2C", texto: "Lo construye el **colectivo docente** de cada escuela: lee su realidad, **contextualiza** los contenidos y **codiseña** los propios.", ejemplo: "«Nuestros alumnos resuelven conflictos a golpes: usaremos la escritura para expresar emociones con respeto»." },
+        { num: "Eslabón 6", titulo: "Planeación didáctica", color: "#A63D2F", texto: "La de cada maestro: el **proyecto**, su **metodología sociocrítica** y la secuencia de sesiones.", ejemplo: "Proyecto comunitario «Mis sentimientos en el papel», con sus tres fases." },
+        { num: "Eslabón 7", titulo: "Actividad de aprendizaje", color: "#6B4E2E", texto: "Lo que **hace el alumno** y que demuestra una parte del PDA. No es lo que hace el maestro.", ejemplo: "Escribe su carta con **al menos dos recursos literarios**." },
+        { num: "Eslabón 8", titulo: "Evaluación formativa", color: "#1F6F78", texto: "Pegada a cada actividad: sirve para **retroalimentar y mejorar**, no solo para calificar.", ejemplo: "Revisión del borrador con una **rúbrica** que el alumno conoce desde el inicio." },
+        { num: "Atraviesan todo", titulo: "Ejes articuladores", color: "#8A6A12", texto: "Siete ejes que no son un eslabón más: son **lentes** que se ponen en cada nivel, desde el plan hasta la actividad.", ejemplo: "La **interculturalidad crítica** se ve cuando la carta incluye un dicho de la familia del alumno." }
+      ] },
+
+    { tipo: "pregunta",
+      pregunta: "Antes de empezar: si tomas cualquier actividad de tu planeación y preguntas «¿por qué está aquí?», ¿hasta qué eslabón puedes subir sin quedarte sin respuesta?",
+      respuesta: "Una actividad bien planeada se puede justificar **hasta arriba**: evalúa algo del PDA, el PDA viene de un contenido contextualizado, el contenido apunta al perfil de egreso, y el perfil se explica por los fundamentos.",
+      notas: "Pregunta para activar. Casi siempre la respuesta honesta es «hasta el PDA» o «hasta el libro». El objetivo de la presentación es poder subir hasta los fundamentos." },
+
+    /* ============== PARTE 0 · DE LA CONSTITUCIÓN AL PLAN ============== */
+    { tipo: "portadaDia",
+      tema: "Parte 0",
+      titulo: "De la Constitución al plan",
+      subtitulo: "El artículo 3.º, la Ley General de Educación y los tres marcos del Plan de Estudio 2022" },
+
+    { tipo: "lineaTiempo",
+      titulo: "Cómo nace la Nueva Escuela Mexicana",
+      intro: "Primero la Constitución, después la ley, después el plan y, al final, la escuela. Avanza (→).",
+      eventos: [
+        { fecha: "2019", ico: "⚖", color: "#16213A", titulo: "Reforma al artículo 3.º", texto: "Se reforma el artículo 3.º de la Constitución (Diario Oficial, 15 de mayo de 2019). Nace la **Nueva Escuela Mexicana** como proyecto educativo del Estado.", ejemplo: "Es la **ley más alta**: todo lo que sigue tiene que obedecerla." },
+        { fecha: "2019", ico: "📘", color: "#8E5BA8", titulo: "Ley General de Educación", texto: "Una nueva ley **desarrolla** el artículo 3.º: fines, criterios, planes y programas, y el papel de maestros y familias.", ejemplo: "Su artículo 23 permite **contenidos regionales y locales**: es la base legal del **codiseño**." },
+        { fecha: "2022", ico: "🗺", color: "#2E5E8C", titulo: "Plan de Estudio 2022", texto: "Acuerdo 14/08/22 (Diario Oficial, 19 de agosto de 2022): el **Plan de Estudio** para preescolar, primaria y secundaria.", ejemplo: "Trae los fundamentos, el perfil de egreso, los ejes, los campos y las fases." },
+        { fecha: "2023", ico: "📚", color: "#3F7A4F", titulo: "Programas y libros", texto: "Llegan los **programas sintéticos** por fase y los nuevos libros de texto; el plan se aplica en todo el país a partir del ciclo 2023-2024.", ejemplo: "Los contenidos y los PDA quedan definidos por fase y grado." },
+        { fecha: "Cada ciclo", ico: "🏫", color: "#C98A2C", titulo: "Programa analítico", texto: "Cada escuela, en su **Consejo Técnico**, construye su **programa analítico** y cada maestro planea a partir de él.", ejemplo: "Aquí el plan nacional se vuelve el plan de **esta** escuela." }
+      ],
+      notas: "La lógica es jerárquica: Constitución, ley, acuerdo secretarial (el plan), programas y, en la escuela, programa analítico y planeación. Una planeación que contradice el plan, en el fondo, contradice el artículo 3.º." },
+
+    { tipo: "tablaPasos",
+      titulo: "Lo que manda el artículo 3.º y cómo se ve en el plan",
+      columnas: ["El artículo 3.º establece…", "…y por eso el plan tiene…"],
+      filas: [
+        ["La educación como **derecho humano**: obligatoria, universal, inclusiva, pública, gratuita y laica.", "El cuarto elemento del plan: el **derecho humano a la educación**, con el alumno como sujeto y prioridad del sistema."],
+        ["El respeto irrestricto a la **dignidad** de las personas, con enfoque de **derechos humanos** e **igualdad sustantiva**.", "El enfoque **humanista** y rasgos del perfil de egreso como el I y el III."],
+        ["**Criterios** de la educación: democrática, nacional, que contribuya a la convivencia, equitativa, **inclusiva**, **intercultural**, integral y de excelencia.", "Los **ejes articuladores**: inclusión, interculturalidad crítica, igualdad de género, vida saludable…"],
+        ["Planes y programas con **perspectiva de género** y **orientación integral**: ciencias, humanidades, lenguas indígenas y extranjeras, artes, educación física, vida saludable, medio ambiente.", "Los **cuatro campos formativos** y la integración curricular."],
+        ["Las maestras y los maestros como **agentes fundamentales** del proceso educativo, con reconocimiento a su contribución social.", "La **autonomía profesional del magisterio** y el **programa analítico** hecho por el colectivo."]
+      ],
+      revelar: "fila",
+      densa: true,
+      pie: "Se presenta en síntesis; el texto completo está en el **artículo 3.º constitucional**, sobre todo en su fracción II (los criterios de la educación).",
+      notas: "Para estudiar: leer el artículo 3.º completo y subrayar cada palabra que luego reaparece en el plan (inclusiva, intercultural, integral, excelencia, perspectiva de género). Es un ejercicio muy claro de cómo baja la norma al currículo." },
+
+    { tipo: "tablaPasos",
+      titulo: "La Ley General de Educación: el puente",
+      columnas: ["Artículo", "Qué dice, en síntesis", "Qué permite en la escuela"],
+      filas: [
+        ["**23**", "La SEP determina los planes y programas para todo el país, considerando la opinión de los estados y otros actores, y con **contenidos regionales y locales**.", "El **codiseño**: la escuela agrega contenidos de su comunidad."],
+        ["**29**", "Lo que deben llevar los planes de estudio, entre ello el **perfil de egreso**.", "Que el plan tenga una **meta común** para todo el país."],
+        ["**30**", "Los **contenidos** que deben incluir los planes y programas.", "Los contenidos de los **programas sintéticos**."]
+      ],
+      densa: true,
+      pie: "El plan cita estos artículos: la ley es el puente entre lo que manda la Constitución y lo que organiza el currículo.",
+      notas: "El propio Plan de Estudio 2022 remite al artículo 23 de la LGE cuando habla del codiseño, al 29 cuando habla del perfil de egreso y al 30 cuando habla de los contenidos." },
+
+    { tipo: "diagramaPasos",
+      titulo: "Los tres marcos del plan: tres preguntas",
+      intro: "Para estudiar el Plan 2022 conviene dividirlo en tres marcos. Cada uno contesta una pregunta. Avanza (→).",
+      svg: TRES("Marco filosófico-político, curricular y pedagógico", [
+        ["#16213A", "#E9E6F2", "Filosófico-|político", ["¿por qué educamos?", "¿para qué?", "¿qué sociedad", "queremos?"]],
+        ["#2E5E8C", "#E3EEF7", "Curricular|", ["¿qué se enseña?", "¿qué se aprende?", "¿cómo se organiza", "el contenido?"]],
+        ["#A63D2F", "#FBEAE6", "Pedagógico|", ["¿cómo se enseña?", "¿cómo se aprende?", "¿cómo se evalúa?"]]
+      ], "una misma idea de ser humano, de saber y de escuela", 220),
+      notas: "Esta presentación sigue el orden de los tres marcos: Parte 1, el filosófico-político; Partes 2 y 3, el curricular; Parte 4, el pedagógico. Una planeación bien hecha toca los tres: sabe para qué enseña, qué enseña y cómo lo enseña y lo evalúa.",
+      pasos: [
+        { num: "Marco 1", titulo: "Filosófico-político", color: "#16213A", texto: "Contesta **por qué** y **para qué** educamos y qué sociedad queremos. Aquí están el artículo 3.º, la justicia social, el **paradigma sociocrítico**, el enfoque **humanista y comunitario** y la base **epistemológica**.", ejemplo: "Se educa para formar personas críticas que **transformen** su comunidad, no solo para pasar exámenes. **Parte 1** de esta presentación." },
+        { num: "Marco 2", titulo: "Curricular", color: "#2E5E8C", texto: "Contesta **qué** se enseña y cómo se organiza: **perfil de egreso**, **ejes articuladores**, **campos formativos**, **fases**, **programa sintético** (contenidos y PDA) y **programa analítico** (análisis del contexto, contextualización y codiseño).", ejemplo: "El contenido «recursos literarios para expresar emociones», con su PDA de primero, contextualizado a esta escuela. **Partes 2 y 3**." },
+        { num: "Marco 3", titulo: "Pedagógico", color: "#A63D2F", texto: "Contesta **cómo** se enseña, se aprende y se evalúa: las **metodologías sociocríticas**, la comunidad como núcleo, el aprendizaje como **experiencia formativa** y la **evaluación formativa**.", ejemplo: "Un proyecto comunitario con sus tres fases y una rúbrica que el alumno conoce desde el inicio. **Parte 4**." },
+        { num: "La clave", titulo: "Coherencia entre los tres", color: "#16213A", pregunta: "Si una planeación tiene buen contenido (curricular) pero se enseña dictando y se evalúa solo con un examen final, ¿qué marco se rompe?", respuesta: "El **pedagógico**, y con él el **filosófico-político**: se dice que el alumno construye el conocimiento, pero se le trata como depósito." }
+      ] },
+
+    /* ============== PARTE 1 · FUNDAMENTOS ============== */
+    { tipo: "portadaDia",
+      tema: "Parte 1 · Marco filosófico-político",
+      titulo: "Los fundamentos",
+      subtitulo: "Las palabras que encierran el argumento del plan: fundamento, paradigma, enfoque, perspectiva y las ideas epistemológicas" },
+
+    { tipo: "tema",
+      etiqueta: "Vocabulario",
+      titulo: "¿Qué es un fundamento?",
+      puntos: [
+        "Es la **base que justifica** una propuesta: contesta por qué se hace así y no de otra forma.",
+        "Un plan de estudio no es neutral: detrás de cada decisión hay una **idea del ser humano, del conocimiento y de la sociedad**.",
+        "Al conjunto de esas razones se le llama **fundamentación**. El Plan 2022 la desarrolla en su sección 6, «Fundamentos de la propuesta curricular».",
+        "Para estudiarla se separa en **cinco tipos de fundamento**, cada uno con su propia pregunta."
+      ],
+      pasoAPaso: true,
+      notas: "En el plan, la sección 6 lleva tres apartados: 6.1 La comunidad como el núcleo integrador de los procesos de enseñanza y aprendizaje; 6.2 El aprendizaje como experiencia formativa; 6.3 La evaluación de los aprendizajes. Los cinco tipos de fundamento que siguen son una forma de ordenar el estudio, común en la teoría curricular." },
+
+    { tipo: "diagramaPasos",
+      titulo: "Cinco preguntas, cinco fundamentos",
+      intro: "Cada fundamento contesta una pregunta distinta sobre la educación. Avanza (→).",
+      svg: ESTRELLA("Plan 2022", "fundamentación", [
+        ["#8E5BA8", "#F1E8F6", "Filosófico", "¿para qué educamos?"],
+        ["#3F7A4F", "#E6F2E8", "Epistemológico", "¿qué es conocer y", "de dónde viene el saber?"],
+        ["#A63D2F", "#FBEAE6", "Ontológico", "¿quién es el alumno?"],
+        ["#2E5E8C", "#E3EEF7", "Axiológico", "¿qué valores guían", "la educación?"],
+        ["#C98A2C", "#F7EEDB", "Pedagógico", "¿cómo se enseña", "y se aprende?"]
+      ], "Las cinco respuestas tienen que ser coherentes entre sí"),
+      notas: "Ontológico viene del griego «ontos», el ser; axiológico, de «axios», lo valioso. Conviene que el docente pueda contestar las cinco preguntas con sus palabras: así entiende por qué el plan pide lo que pide.",
+      pasos: [
+        { num: "Fundamento filosófico", titulo: "¿Para qué educamos?", color: "#8E5BA8", texto: "Para formar personas **críticas, solidarias** y capaces de **transformar** su comunidad, con justicia social y bienestar común.", ejemplo: "No se educa solo para el empleo ni para el examen: se educa para vivir con dignidad y mejorar la vida de todos." },
+        { num: "Fundamento epistemológico", titulo: "¿Qué es conocer?", color: "#3F7A4F", texto: "El conocimiento **se construye**, en diálogo y desde un contexto. No hay un solo saber válido: dialogan la ciencia y los saberes de la comunidad.", ejemplo: "Lo que sabe un pescador de Champotón sobre las mareas también es conocimiento. Es el corazón del plan: lo vemos a fondo en la Parte 1." },
+        { num: "Fundamento ontológico", titulo: "¿Quién es el alumno?", color: "#A63D2F", texto: "Un **sujeto de derechos**, con historia, cultura, emociones y comunidad. No es un recipiente vacío.", ejemplo: "El plan lo dice en su cuarto elemento: el **derecho humano a la educación** pone al alumno en el centro del sistema." },
+        { num: "Fundamento axiológico", titulo: "¿Qué valores guían?", color: "#2E5E8C", texto: "**Justicia social, igualdad, inclusión, respeto a la diversidad**, cuidado de la naturaleza y vida libre de violencia.", ejemplo: "Por eso hay ejes como **igualdad de género** e **inclusión**: son valores convertidos en lentes de trabajo." },
+        { num: "Fundamento pedagógico", titulo: "¿Cómo se aprende?", color: "#C98A2C", texto: "Aprendiendo **en experiencias con sentido**, a partir de problemas reales, en colaboración y con **evaluación formativa**.", ejemplo: "De aquí salen los **proyectos sociocríticos** y la retroalimentación como parte del aprendizaje." },
+        { num: "La clave", titulo: "Coherencia", color: "#16213A", pregunta: "¿Qué pasa si un docente enseña con un fundamento pedagógico distinto al del plan, por ejemplo dictando y examinando de memoria?", respuesta: "Se rompe la cadena: el plan dice que el alumno **construye** el conocimiento, y la clase lo trata como **depósito**. Freire llamó a eso **educación bancaria**." }
+      ] },
+
+    { tipo: "tema",
+      etiqueta: "Vocabulario",
+      titulo: "Paradigma, enfoque y perspectiva: tres palabras, tres alturas",
+      puntos: [
+        "**Paradigma:** los lentes con los que se mira todo. Decide qué cuenta como conocimiento, cómo se investiga y para qué. Es lo más amplio.",
+        "**Enfoque:** cómo ese paradigma baja a la escuela y al aula. Es la forma de trabajar.",
+        "**Perspectiva:** desde dónde se mira cada problema concreto. Es la mirada.",
+        "En el Plan 2022: paradigma **sociocrítico**, enfoque **humanista y comunitario**, perspectiva **crítica, intercultural y decolonial**."
+      ],
+      pasoAPaso: true,
+      notas: "Muchos documentos usan estas palabras como sinónimos. Separarlas por altura ayuda a estudiar: el paradigma responde qué es conocer y para qué; el enfoque, cómo se organiza la escuela; la perspectiva, con qué preguntas se analiza un problema." },
+
+    { tipo: "tablaPasos",
+      titulo: "Los tres paradigmas de la investigación educativa",
+      columnas: ["Paradigma", "Qué busca", "Interés (Habermas)", "Ante los reportes de agresiones, pregunta…"],
+      filas: [
+        ["**Positivista**", "**Explicar y medir**: causas, datos, leyes", "**Técnico**: predecir y controlar", "¿Cuántos reportes hay por grupo y qué variable los aumenta?"],
+        ["**Interpretativo**", "**Comprender** significados desde los propios actores", "**Práctico**: entendernos", "¿Qué significa para los alumnos pelear o ser agredidos?"],
+        ["**Sociocrítico**", "**Transformar** la realidad junto con quienes la viven", "**Emancipador**: liberar de lo que oprime", "¿Por qué pasa y qué hacemos, con el grupo, para cambiarlo?"]
+      ],
+      densa: true,
+      pie: "El Plan 2022 se ubica en el **paradigma sociocrítico**: no basta con medir ni con comprender, hay que **transformar**.",
+      notas: "Thomas Kuhn usó «paradigma» para las comunidades científicas; en investigación educativa se habla de estos tres. Los tres intereses del conocimiento son de Jürgen Habermas (Conocimiento e interés, 1968), de la Escuela de Frankfurt. El sociocrítico en América Latina se asocia sobre todo con Paulo Freire y con la investigación-acción participativa de Orlando Fals Borda." },
+
+    { tipo: "tema",
+      etiqueta: "Paradigma sociocrítico",
+      titulo: "Tres rasgos que lo distinguen",
+      puntos: [
+        "**La realidad no es neutral.** Hay desigualdades y relaciones de poder; la escuela no puede hacer como que no existen.",
+        "**El conocimiento tiene un interés.** El sociocrítico busca un interés emancipador: liberar, no solo saber.",
+        "**Se aprende actuando.** No basta con entender un problema: se hace algo para cambiarlo, y lo que se hace se vuelve a pensar (**praxis**).",
+        "**El alumno y la comunidad participan.** No son objeto de estudio: son sujetos que investigan su propia realidad."
+      ],
+      pasoAPaso: true,
+      notas: "Praxis, en Freire: reflexión y acción sobre el mundo para transformarlo. Es el ciclo que luego aparece en los proyectos: problema, estudio, acción, valoración." },
+
+    { tipo: "cita",
+      texto: "Nadie educa a nadie, nadie se educa a sí mismo, los hombres se educan entre sí con la mediación del mundo.",
+      autor: "Paulo Freire, Pedagogía del oprimido (1970)",
+      notas: "Resume tres ideas del plan: el maestro no deposita, el aprendizaje es colectivo y el mundo, la comunidad, es lo que media entre ambos." },
+
+    { tipo: "diagramaPasos",
+      titulo: "El enfoque humanista y comunitario",
+      intro: "Lo humanista pone en el centro a la persona completa. Lo comunitario saca a la escuela de su isla. Avanza (→).",
+      svg: `<svg viewBox="0 0 640 450" role="img" aria-label="Tres escenarios: aula, escuela y comunidad"><g data-paso="2" data-anim="resaltar"><circle cx="320" cy="215" r="205" fill="#E6F2E8" stroke="#3F7A4F" stroke-width="4"/><text x="320" y="44" text-anchor="middle" ${F} font-weight="700" font-size="18" fill="#3F7A4F">Comunidad</text><text x="320" y="66" text-anchor="middle" ${F} font-size="13" fill="#16213A">familias · colonia · región</text></g><g data-paso="1" data-anim="resaltar"><circle cx="320" cy="245" r="135" fill="#E3EEF7" stroke="#2E5E8C" stroke-width="4"/><text x="320" y="142" text-anchor="middle" ${F} font-weight="700" font-size="18" fill="#2E5E8C">Escuela</text><text x="320" y="162" text-anchor="middle" ${F} font-size="13" fill="#16213A">todos los grupos · el colectivo</text></g><g data-paso="0" data-anim="resaltar"><circle cx="320" cy="275" r="68" fill="#F7EEDB" stroke="#C98A2C" stroke-width="4"/><text x="320" y="272" text-anchor="middle" ${F} font-weight="700" font-size="18" fill="#C98A2C">Aula</text><text x="320" y="294" text-anchor="middle" ${F} font-size="13" fill="#16213A">el grupo</text></g><g data-paso="3" data-anim="subir"><rect x="130" y="404" width="380" height="40" rx="20" fill="#16213A"/><text x="320" y="430" text-anchor="middle" ${F} font-weight="700" font-size="15" fill="#E9C46A">el maestro como mediador entre los tres</text></g></svg>`,
+      notas: "El plan habla de la escuela como centro de aprendizaje comunitario y de la comunidad como núcleo integrador (sección 6.1). Los tres escenarios aula, escuela y comunidad aparecen en los libros de texto como el alcance posible de cada proyecto.",
+      pasos: [
+        { num: "Escenario 1", titulo: "El aula", color: "#C98A2C", texto: "El proyecto se trabaja y se comparte dentro del grupo. Es el alcance más corto.", ejemplo: "Los alumnos escriben sus cartas y las leen entre compañeros." },
+        { num: "Escenario 2", titulo: "La escuela", color: "#2E5E8C", texto: "El proyecto llega a otros grupos, al colectivo o a toda la escuela.", ejemplo: "La tarjeta navideña gigante del concurso escolar, con un mensaje para toda la comunidad escolar." },
+        { num: "Escenario 3", titulo: "La comunidad", color: "#3F7A4F", texto: "El proyecto sale a las familias y al entorno, y cambia algo fuera de la escuela.", ejemplo: "La carta llega a la abuela o al papá, la familia contesta, y algo cambia en esa relación." },
+        { num: "Lo humanista", titulo: "El maestro mediador", color: "#16213A", texto: "El alumno es una **persona completa**: con emociones, historia y derechos. El maestro deja de ser solo transmisor: **acompaña** y **conecta** la escuela con la vida.", ejemplo: "Mientras más afuera llega un proyecto, más **comunitario** es." }
+      ] },
+
+    { tipo: "tablaPasos",
+      titulo: "La perspectiva: tres miradas a un mismo problema",
+      columnas: ["Mirada", "Qué pregunta", "Ejemplo en la escuela"],
+      filas: [
+        ["**Crítica**", "¿Qué hay en la escuela o en la sociedad que produce este problema? No lo acepta como natural.", "Si un alumno reprueba, no solo pregunta qué le pasa a él: busca las **barreras** que lo dejan atrás."],
+        ["**Intercultural**", "¿Qué culturas conviven aquí y cómo dialogan en igualdad? Pregunta también por qué algunas fueron menospreciadas.", "En un grupo hay un alumno de familia maya, otro que llegó de Tabasco y otro de una colonia urbana: sus saberes **valen igual**."],
+        ["**Decolonial**", "¿Qué saberes dejó fuera la escuela y por qué? Revisa la herencia de pensar que solo lo europeo es saber verdadero.", "Decir que alguien «habla dialecto» cuando habla **una lengua**, como el maya; estudiar la milpa como atraso y no como sistema sustentable."]
+      ],
+      densa: true,
+      pie: "Por eso el eje se llama **interculturalidad crítica**: no basta un festival de trajes típicos, hay que preguntarse **por qué** hubo desprecio.",
+      notas: "Lo decolonial viene de autores latinoamericanos como Aníbal Quijano (colonialidad del poder) y Walter Mignolo, y se cruza con las epistemologías del sur de Boaventura de Sousa Santos. Para el docente, la pregunta práctica es: ¿qué saberes de mis alumnos y de su comunidad nunca entran a mi clase?" },
+
+    { tipo: "diagramaPasos",
+      titulo: "Las cinco ideas epistemológicas del plan",
+      intro: "Este es el corazón: qué entiende el plan por conocimiento. Cada idea explica una pieza de la estructura. Avanza (→).",
+      svg: ESTRELLA("Conocer", "en la NEM", [
+        ["#8E5BA8", "#F1E8F6", "Conocimiento situado", "nace en un lugar y una cultura", "Haraway"],
+        ["#3F7A4F", "#E6F2E8", "Diálogo de saberes", "la ciencia no es el único saber", "Freire · Sousa Santos"],
+        ["#A63D2F", "#FBEAE6", "Pedagogía crítica", "leer el mundo para transformarlo", "Freire"],
+        ["#2E5E8C", "#E3EEF7", "Pensamiento complejo", "la realidad no viene en materias", "Morin"],
+        ["#C98A2C", "#F7EEDB", "Epistemologías del sur", "otras formas de conocer", "Sousa Santos · Quijano"]
+      ], "se conoce en comunidad, desde el contexto, para transformar"),
+      notas: "Si solo se recuerda una frase de toda la presentación, que sea la de la franja final. Cada idea tiene su consecuencia en la estructura: situado → programa analítico y codiseño; diálogo de saberes → interculturalidad; pedagogía crítica → proyectos sociocríticos; pensamiento complejo → campos formativos; epistemologías del sur → ejes y lo decolonial.",
+      pasos: [
+        { num: "Idea 1", titulo: "Conocimiento situado", color: "#8E5BA8", texto: "Todo conocimiento nace en un lugar, un momento y una cultura. Donna Haraway lo dijo así: nadie mira el mundo desde ningún lado. El alumno **ya trae conocimiento** de su casa y su barrio, y vale.", ejemplo: "**En la estructura:** por eso el punto de partida es el **contexto** y existen el **programa analítico** y el **codiseño**. En Campeche, las fracciones se entienden mejor repartiendo pescado o tortillas que con pizzas de un libro hecho en otro lugar." },
+        { num: "Idea 2", titulo: "Diálogo de saberes", color: "#3F7A4F", texto: "La ciencia no es el único saber válido. Lo que saben los abuelos, los pescadores o las comunidades mayas también es conocimiento, y la escuela los pone a **dialogar sin poner uno encima del otro**.", ejemplo: "**En la estructura:** el eje de **interculturalidad crítica** y el perfil de egreso, rasgo VII: interpretar fenómenos con saberes **científicos y comunitarios**." },
+        { num: "Idea 3", titulo: "Pedagogía crítica", color: "#A63D2F", texto: "Educar es **leer el mundo para transformarlo**. El alumno construye el conocimiento junto con el maestro, a partir de su realidad; no es un depósito.", ejemplo: "**En la estructura:** los **proyectos sociocríticos** que parten de un problema real y terminan en una acción." },
+        { num: "Idea 4", titulo: "Pensamiento complejo", color: "#2E5E8C", texto: "Edgar Morin: la realidad no se entiende en pedazos separados. Hay que **religar** lo que las disciplinas separan.", ejemplo: "**En la estructura:** los **cuatro campos formativos** que agrupan disciplinas y la **integración curricular**. La contaminación de la playa no llega dividida en materias." },
+        { num: "Idea 5", titulo: "Epistemologías del sur", color: "#C98A2C", texto: "Boaventura de Sousa Santos: durante siglos se impuso **una sola forma de conocer** y se despreciaron las demás. Propone una **ecología de saberes**.", ejemplo: "**En la estructura:** la mirada **decolonial** y el reconocimiento de lenguas y saberes de pueblos originarios y afromexicanos." },
+        { num: "En una frase", titulo: "La base epistemológica", color: "#16213A", texto: "El conocimiento se construye **en comunidad**, **desde el contexto**, **dialogando entre saberes** y con el fin de **transformar** la realidad.", ejemplo: "Todo lo que sigue, del perfil de egreso a la evaluación, se desprende de esta frase." }
+      ] },
+
+    { tipo: "repaso",
+      titulo: "Repaso de la Parte 1",
+      preguntas: [
+        { pregunta: "¿Qué pregunta contesta el fundamento **ontológico**?", respuesta: "¿Quién es el alumno? En la NEM: un sujeto de derechos con historia y comunidad." },
+        { pregunta: "¿En qué paradigma se ubica el Plan 2022 y qué interés del conocimiento persigue?", respuesta: "Sociocrítico; interés **emancipador** (Habermas): transformar, no solo explicar o comprender." },
+        { pregunta: "¿Cuáles son los tres escenarios de un proyecto?", respuesta: "Aula, escuela y comunidad." },
+        { pregunta: "¿Qué idea epistemológica explica que existan los **campos formativos**?", respuesta: "El **pensamiento complejo** de Morin." },
+        { pregunta: "¿Por qué el eje dice interculturalidad **crítica** y no solo interculturalidad?", respuesta: "Porque no basta con convivir: hay que preguntarse por qué algunas culturas fueron menospreciadas." }
+      ] },
+
+    { tipo: "pausa" },
+
+    /* ============== PARTE 2 · EL PLAN ============== */
+    { tipo: "portadaDia",
+      tema: "Parte 2 · Marco curricular",
+      titulo: "El Plan de Estudio 2022",
+      subtitulo: "Sus cuatro elementos, el perfil de egreso, los ejes articuladores, los campos formativos y las fases" },
+
+    { tipo: "tablaPasos",
+      titulo: "Los cuatro elementos que estructuran el plan",
+      columnas: ["Elemento", "Qué significa", "Cómo se ve en la escuela"],
+      filas: [
+        ["**Integración curricular**", "Los contenidos se organizan en **campos formativos** y se cruzan con los **ejes**; se trabaja por proyectos, problemas e indagación.", "Un proyecto de Español que también toca Artes y Formación Cívica y Ética."],
+        ["**Autonomía profesional del magisterio**", "El maestro **contextualiza** los contenidos a la realidad social, territorial y cultural de sus alumnos.", "El colectivo decide en el Consejo Técnico qué problema atender y cómo."],
+        ["**La comunidad como núcleo integrador**", "La escuela es un **centro de aprendizaje comunitario**, ligado a su entorno.", "Las familias participan y los proyectos salen del salón."],
+        ["**Derecho humano a la educación**", "El alumno es **sujeto de la educación** y prioridad del sistema.", "Inclusión: la escuela quita barreras; no excluye a quien no encaja."]
+      ],
+      densa: true,
+      pie: "Estos cuatro elementos están en la **introducción** del plan: son la columna vertebral de todo lo demás.",
+      notas: "Los cuatro elementos aparecen en la Introducción y en la sección 1 del Plan de Estudio 2022. Fíjate en la autonomía profesional: el plan confía en el maestro como profesional que decide, no como técnico que aplica. Eso es lo que hace posible el programa analítico." },
+
+    { tipo: "tema",
+      etiqueta: "La meta",
+      titulo: "El perfil de egreso: el para qué de todo",
+      puntos: [
+        "Describe **qué tipo de persona** queremos al terminar preescolar, primaria y secundaria.",
+        "Tiene **diez rasgos**, del I al X (sección 7 del plan).",
+        "No se logra en un grado ni en una materia: **se construye entre todos**, a lo largo de toda la educación básica.",
+        "Cada actividad, por pequeña que sea, debería poder contestar: **¿a qué rasgo le estoy aportando?**"
+      ],
+      pasoAPaso: true,
+      notas: "El perfil de egreso es el extremo superior de la cadena del lado del alumno: lo que queremos que sea y sepa hacer. Los fundamentos explican por qué ese perfil y no otro." },
+
+    { tipo: "tablaPasos",
+      titulo: "Los diez rasgos del perfil de egreso",
+      columnas: ["Rasgo", "En síntesis, al egresar el alumno…"],
+      filas: [
+        ["**I**", "Se reconoce como ciudadano con derecho a una vida digna, a decidir sobre su cuerpo y a construir su identidad, con libertades y responsabilidades."],
+        ["**II**", "Vive, reconoce y valora la diversidad étnica, cultural, lingüística, sexual, política, social y de género del país."],
+        ["**III**", "Reconoce que mujeres y hombres tienen los mismos derechos y el derecho a una vida libre de violencia y discriminación."],
+        ["**IV**", "Valora sus capacidades cognitivas, físicas y afectivas para mejorar él mismo y su comunidad."],
+        ["**V**", "Desarrolla un pensamiento propio y razonado, y se opone a la injusticia, la discriminación, el racismo y el clasismo."],
+        ["**VI**", "Se percibe como parte de la naturaleza y liga el cuidado de sí con la salud del planeta y la sustentabilidad."],
+        ["**VII**", "Interpreta fenómenos históricos, culturales, naturales y sociales con saberes científicos y comunitarios para resolver problemas complejos."],
+        ["**VIII**", "Trabaja en colaboración, respeta distintos ritmos y capacidades, y se adapta a proyectos que cambian."],
+        ["**IX**", "Se comunica en su lengua materna y en otros lenguajes, y usa las herramientas digitales con ética."],
+        ["**X**", "Piensa críticamente sobre el conocimiento y la cultura, y propone cambios solidarios en su comunidad."]
+      ],
+      revelar: "fila",
+      densa: true,
+      pie: "Resumen de los rasgos; la redacción completa está en la **sección 7 del Plan de Estudio 2022**.",
+      notas: "Ejercicio útil: tomar una planeación y marcar a qué rasgos aporta cada proyecto. El proyecto de cartas personales aporta sobre todo al IX (comunicarse), al IV (lo afectivo) y al II si incluye la voz de la familia y la comunidad." },
+
+    { tipo: "tablaPasos",
+      titulo: "Los siete ejes articuladores",
+      columnas: ["Eje", "Qué cuida", "Cómo se vería en un proyecto de cartas"],
+      filas: [
+        ["**Inclusión**", "Que nadie quede fuera: se quitan las barreras para aprender y participar.", "El alumno con dificultad para escribir dicta su borrador; quien no tiene a quién escribir elige a un maestro o un vecino."],
+        ["**Pensamiento crítico**", "Analizar, argumentar y cuestionar lo que se da por hecho.", "Comparar cómo expresamos emociones en una carta y en redes sociales, y cuál lastima menos."],
+        ["**Interculturalidad crítica**", "Diálogo entre culturas en igualdad, y por qué algunas fueron menospreciadas.", "La carta incluye un dicho o una expresión campechana de la familia."],
+        ["**Igualdad de género**", "Mismos derechos y trato; revisar estereotipos.", "Reflexionar si a los hombres «se les permite» expresar tristeza o cariño."],
+        ["**Vida saludable**", "Bienestar físico, emocional y del entorno.", "Escribir lo que se siente como forma de cuidar la salud emocional."],
+        ["**Apropiación de las culturas a través de la lectura y la escritura**", "Leer y escribir para participar en la cultura.", "Leer cartas reales y escribir la propia para alguien de verdad."],
+        ["**Artes y experiencias estéticas**", "La sensibilidad y la creación.", "Los recursos literarios y el diseño de la tarjeta."]
+      ],
+      densa: true,
+      pie: "Un eje no se **escribe**, se **ve**: mejor dos ejes que se noten en la actividad que siete que solo están en el formato.",
+      notas: "Los ejes están en la sección 8.1 del plan. Son la forma en que los fundamentos (axiológico y epistemológico) bajan a cada clase. Pregunta para revisar una planeación: si tapo el apartado de ejes y leo solo las actividades, ¿se nota el eje?" },
+
+    { tipo: "tablaPasos",
+      titulo: "Los cuatro campos formativos y su metodología sugerida",
+      columnas: ["Campo formativo", "Disciplinas en secundaria", "Metodología sociocrítica sugerida"],
+      filas: [
+        ["**Lenguajes**", "Español, Inglés, Artes", "**Aprendizaje basado en proyectos comunitarios**"],
+        ["**Saberes y pensamiento científico**", "Matemáticas, Biología, Física, Química", "**Indagación con enfoque STEAM**"],
+        ["**Ética, naturaleza y sociedades**", "Geografía, Historia, Formación Cívica y Ética", "**Aprendizaje basado en problemas**"],
+        ["**De lo humano y lo comunitario**", "Tecnología, Educación Física, Educación Socioemocional / Tutoría", "**Aprendizaje servicio**"]
+      ],
+      densa: true,
+      pie: "Las disciplinas **no desaparecen**: se agrupan para que dialoguen. Las metodologías son **sugeridas**, no obligatorias; lo que no es opcional es que sean **sociocríticas**.",
+      notas: "Los campos están en la sección 8.2 del plan; las metodologías sociocríticas se desarrollan en los libros de texto y en los programas sintéticos de cada fase. En una secundaria técnica, el taller de Tecnología pertenece a De lo humano y lo comunitario." },
+
+    { tipo: "tema",
+      etiqueta: "Fases",
+      titulo: "Las seis fases de la educación básica",
+      puntos: [
+        "El plan cambia los grados sueltos por **fases**, para que el aprendizaje avance sin cortes de un año a otro.",
+        "**Fase 1** inicial · **Fase 2** preescolar · **Fases 3, 4 y 5** primaria (dos grados cada una) · **Fase 6** secundaria, de primero a tercero.",
+        "Dentro de una fase, el mismo contenido **se profundiza grado por grado**: eso es lo que marcan los PDA.",
+        "Consecuencia práctica: el maestro de primero y el de tercero **trabajan el mismo contenido** con distinta complejidad y conviene que se pongan de acuerdo."
+      ],
+      pasoAPaso: true,
+      notas: "Las fases están en la sección 8.4 del plan. La idea de fondo es la continuidad: un alumno no «empieza de cero» al pasar de grado." },
+
+    /* ============== PARTE 3 · DEL PLAN A LA ESCUELA ============== */
+    { tipo: "portadaDia",
+      tema: "Parte 3 · Marco curricular",
+      titulo: "Del plan a la escuela",
+      subtitulo: "Programa sintético, programa analítico: lectura de la realidad, contextualización y codiseño" },
+
+    { tipo: "tablaPasos",
+      titulo: "Programa sintético: contenido y PDA",
+      columnas: ["Pieza", "Qué es", "En el ejemplo de Español de primero"],
+      filas: [
+        ["**Programa sintético**", "Lo publica la SEP para cada fase. Es **nacional** y trae, por campo y disciplina, los contenidos y los PDA.", "Programa sintético de la fase 6, campo Lenguajes, Español."],
+        ["**Contenido**", "El **qué** se aprende: el tema amplio.", "«Recursos literarios en lengua española para expresar sensaciones, emociones, sentimientos e ideas, vinculados con las familias, la escuela y la comunidad»."],
+        ["**PDA**", "Proceso de Desarrollo de Aprendizaje: **cómo se ve el avance** del alumno en ese contenido, en cada grado. Es **lo que se evalúa**.", "Primero: **identifica** recursos literarios y los **emplea** en cartas personales y biografías, para expresar lo que vive en su entorno familiar, escolar o comunitario."]
+      ],
+      densa: true,
+      pie: "En el PDA, **los verbos mandan**: «identifica» pide actividades para reconocer; «emplea», actividades para producir.",
+      notas: "El mismo contenido tiene un PDA para primero, otro para segundo y otro para tercero, cada vez más complejo. Lectura del PDA en tres partes: verbo (qué hace), objeto (sobre qué) y finalidad o contexto (para qué y dónde). Esas tres partes son las que después revisa la evaluación." },
+
+    { tipo: "pregunta",
+      pregunta: "Un PDA dice «identifica recursos literarios y los emplea en cartas personales y biografías». Si la planeación solo tiene cartas, ¿qué pasa con las biografías?",
+      respuesta: "O se incluyen en el proyecto, o se aclara que se trabajan **en otro proyecto** del periodo. Lo que no se vale es **ignorar una parte del PDA** sin decirlo.",
+      notas: "Es un error frecuente en planeaciones de docentes que empiezan: copiar el PDA completo arriba y trabajar solo una parte abajo." },
+
+    { tipo: "diagramaPasos",
+      titulo: "Programa analítico: tres planos",
+      intro: "Lo construye el colectivo docente en el Consejo Técnico Escolar. Es donde la escuela se apropia del plan. Avanza (→).",
+      svg: TRES("Los tres planos del programa analítico", [
+        ["#2E5E8C", "#E3EEF7", "1 · Análisis del|contexto", ["socioeducativo", "(lectura de", "la realidad):", "diagnóstico de la", "escuela y su", "comunidad"]],
+        ["#C98A2C", "#F7EEDB", "2 · Contextua-|lización", ["ligar los", "contenidos del", "programa sintético", "con esa realidad"]],
+        ["#A63D2F", "#FBEAE6", "3 · Codiseño|", ["agregar", "contenidos locales", "que el programa", "nacional no trae"]]
+      ], "el programa analítico: la base de cada planeación", 270),
+      notas: "Los tres planos aparecen en los materiales de la SEP para el Consejo Técnico Escolar del ciclo 2022-2023 en adelante. El codiseño tiene fundamento legal en el artículo 23 de la Ley General de Educación, que el plan cita al hablar de atender la diversidad regional, local y contextual.",
+      pasos: [
+        { num: "Plano 1", titulo: "Análisis del contexto socioeducativo", color: "#2E5E8C", texto: "También se le llama **lectura de la realidad**. Es el **diagnóstico**: qué pasa en la escuela, con los alumnos, con las familias y en la colonia. No es solo de calificaciones: incluye convivencia, salud, cultura, recursos.", ejemplo: "En una secundaria técnica: los **reportes de convivencia**, los resultados de los **Ejercicios Integradores** y los de **comprensión lectora** ya son datos de esta lectura." },
+        { num: "Plano 2", titulo: "Contextualización", color: "#C98A2C", texto: "Se toma cada contenido del programa sintético y se **liga con lo que se encontró** en la lectura de la realidad. Se dice **por qué en esta escuela y con estos alumnos**.", ejemplo: "Contenido nacional: recursos literarios para expresar emociones. Contextualizado: «nuestros alumnos resuelven conflictos a golpes o insultos; usaremos la escritura para expresar emociones con respeto»." },
+        { num: "Plano 3", titulo: "Codiseño", color: "#A63D2F", texto: "El colectivo puede **agregar contenidos** que no vienen en el programa sintético, porque son importantes para su comunidad.", ejemplo: "Las cartas y relatos de los abuelos campechanos, las expresiones de la región o la tradición oral maya. **Eso no lo pone la SEP: lo decide la escuela.**" },
+        { num: "Resultado", titulo: "El programa analítico", color: "#16213A", texto: "Un documento **de la escuela**, no de un maestro solo, que dice qué contenidos se trabajan, con qué problema y en qué orden.", ejemplo: "**La planeación de cada maestro sale de aquí, no solo del libro.** Si el contenido analítico de una planeación es una idea general, le falta el porqué de esta escuela." }
+      ] },
+
+    { tipo: "tema",
+      etiqueta: "Para revisar una planeación",
+      titulo: "Cómo saber si un contenido está contextualizado",
+      puntos: [
+        "**Nombra a los alumnos reales**: su grado, su colonia, su situación. No sirve igual para cualquier escuela del país.",
+        "**Dice un problema o una necesidad** detectada en la lectura de la realidad.",
+        "**Conserva el contenido nacional**: contextualizar no es cambiar de tema.",
+        "**Ejemplo débil:** «La producción de cartas personales a la familia o amigos para expresar emociones».",
+        "**Ejemplo contextualizado:** «La producción de cartas personales para expresar emociones con respeto, ante los conflictos entre compañeros que registra la escuela»."
+      ],
+      pasoAPaso: true },
+
+    /* ============== PARTE 4 · DE LA ESCUELA AL AULA ============== */
+    { tipo: "portadaDia",
+      tema: "Parte 4 · Marco pedagógico",
+      titulo: "De la escuela al aula",
+      subtitulo: "La planeación didáctica, el proyecto sociocrítico, la actividad de aprendizaje y la evaluación formativa" },
+
+    { tipo: "tema",
+      etiqueta: "Planeación didáctica",
+      titulo: "Qué decide cada maestro",
+      puntos: [
+        "**El problema** del que parte el proyecto, tomado del programa analítico.",
+        "**La metodología** sociocrítica que mejor le sirve: la sugerida para su campo u otra que también sea sociocrítica.",
+        "**La secuencia**: sesiones con inicio, desarrollo y cierre.",
+        "**Las actividades de aprendizaje**, cada una amarrada a una parte del PDA.",
+        "**La evaluación**: qué se observa, con qué instrumento y en qué momento.",
+        "Un proyecto sin problema al inicio ni acción al final **es una secuencia de actividades bien hecha, pero todavía no es un proyecto**."
+      ],
+      pasoAPaso: true },
+
+    { tipo: "diagramaPasos",
+      titulo: "Proyectos comunitarios: tres fases, once momentos",
+      intro: "Es la metodología sugerida para Lenguajes. Avanza (→) y mira qué pasa en cada fase.",
+      svg: TRES("Fases del aprendizaje basado en proyectos comunitarios", [
+        ["#2E5E8C", "#E3EEF7", "Planeación|", ["Identificación", "Recuperación", "Planificación"]],
+        ["#C98A2C", "#F7EEDB", "Acción|", ["Acercamiento", "Comprensión y", "producción", "Reconocimiento", "Corrección"]],
+        ["#3F7A4F", "#E6F2E8", "Intervención|", ["Integración", "Difusión", "Consideraciones", "Avances"]]
+      ], "el problema al inicio y el cambio al final", 220),
+      notas: "Las fases y momentos están en los libros de texto de la NEM para el campo de Lenguajes. Lo más importante para revisar planeaciones: muchas secuencias tienen la fase de Acción completa y les faltan la Identificación (el problema) y las Consideraciones (qué cambió en la comunidad).",
+      pasos: [
+        { num: "Fase 1", titulo: "Planeación", color: "#2E5E8C", texto: "**Identificación:** se reconoce el problema y se plantea la pregunta guía. **Recuperación:** saberes previos. **Planificación:** qué se hará, quién, cuándo y qué productos.", ejemplo: "Mini encuesta en casa: «¿cuándo fue la última vez que le dijiste a alguien lo que sientes?». Pregunta guía: ¿cómo puede la escritura ayudarnos a expresar emociones y convivir mejor?" },
+        { num: "Fase 2", titulo: "Acción", color: "#C98A2C", texto: "**Acercamiento** al contenido; **comprensión y producción**; **reconocimiento** de avances y dificultades; **corrección**.", ejemplo: "Elementos de la carta, recursos literarios en un correo modelo, borrador, revisión con rúbrica y versión en limpio." },
+        { num: "Fase 3", titulo: "Intervención", color: "#3F7A4F", texto: "**Integración** en el producto final; **difusión** a la comunidad; **consideraciones** sobre lo que cambió; **avances**: autoevaluación y lo que sigue.", ejemplo: "La carta llega al destinatario, la familia contesta y en clase se comenta qué pasó al recibirla." },
+        { num: "La clave", titulo: "Lo que la hace sociocrítica", color: "#16213A", pregunta: "¿Cuáles son los dos momentos que más faltan en las planeaciones?", respuesta: "La **identificación** (de qué problema partimos) y las **consideraciones** (qué cambió gracias al proyecto). Sin ellos, el proyecto no transforma nada." }
+      ] },
+
+    { tipo: "tablaPasos",
+      titulo: "Actividad de enseñanza o actividad de aprendizaje",
+      columnas: ["", "Actividad de enseñanza", "Actividad de aprendizaje"],
+      filas: [
+        ["**Describe a**", "El maestro", "El alumno"],
+        ["**Ejemplo**", "«Se explican las diferencias entre la carta formal y la informal»", "«El alumno identifica y señala con colores los cinco elementos de una carta informal»"],
+        ["**Verbo**", "Explicar, presentar, mostrar", "Identifica, emplea, compara, escribe: **observable**"],
+        ["**Deja**", "Nada que se pueda revisar", "**Una evidencia** que la maestra revisa en dos minutos"],
+        ["**Se evalúa**", "No", "**Sí**: es lo que mira la evaluación formativa"]
+      ],
+      densa: true,
+      pie: "Las dos son necesarias, pero en la planeación tiene que quedar claro **qué hace el alumno** y **qué parte del PDA demuestra**.",
+      notas: "Regla práctica para toda la carrera: junto a cada actividad, escribir entre paréntesis qué parte del PDA trabaja. Si no se puede escribir, la actividad se revisa." },
+
+    { tipo: "tema",
+      etiqueta: "La prueba del papá",
+      titulo: "¿Esta actividad apunta al PDA?",
+      puntos: [
+        "Si un papá entra al salón y pregunta **qué está aprendiendo su hijo hoy**, ¿qué le contestarías?",
+        "«Está recortando y pegando diamantina» → la actividad **necesita otro propósito**.",
+        "«Está escribiendo metáforas para decir lo que siente» → **vas bien**.",
+        "**Caso real:** una tarjeta navideña gigante de un concurso escolar. No se quita, porque es una comisión de la escuela: **se adapta**.",
+        "Se vuelve una **carta colectiva** con estructura de carta y al menos dos recursos literarios; sirve de **ensayo en equipo** antes de la carta individual; la decoración se reparte con **Artes**; el jurado califica la presentación y la maestra, **lo de Lenguajes**."
+      ],
+      pasoAPaso: true,
+      notas: "Este caso muestra cómo una actividad institucional se integra al PDA en vez de quedar como paréntesis. En didáctica se llama traspaso gradual: primero lo hacemos juntos y después lo haces tú solo." },
+
+    { tipo: "diagramaPasos",
+      titulo: "Los tres momentos de la evaluación",
+      intro: "El plan separa **evaluar para aprender** de **acreditar**. Avanza (→).",
+      svg: `<svg viewBox="0 0 640 360" role="img" aria-label="Evaluación diagnóstica, formativa y acreditación a lo largo del proyecto"><defs><marker id="flev" markerWidth="12" markerHeight="12" refX="9" refY="6" orient="auto"><path d="M0,0 L11,6 L0,12z" fill="#16213A"/></marker></defs><path d="M20,200 H615" stroke="#16213A" stroke-width="4" marker-end="url(#flev)"/><text x="320" y="236" text-anchor="middle" ${F} font-size="13" fill="#16213A">el proyecto, sesión por sesión</text><g data-paso="0" data-anim="resaltar"><circle cx="90" cy="200" r="16" fill="#2E5E8C"/>${caja(20, 60, 140, 96, "#2E5E8C", "#E3EEF7", "Diagnóstica", "al inicio:", "¿de dónde parte?")}</g><g data-paso="1" data-anim="resaltar"><circle cx="320" cy="200" r="22" fill="#1F6F78"/>${caja(215, 40, 210, 116, "#1F6F78", "#E2F1F2", "Formativa", "durante todo el proyecto:", "observar y retroalimentar")}<path d="M250,262 C250,320 390,320 390,262" fill="none" stroke="#1F6F78" stroke-width="3" marker-end="url(#flev)"/><text x="320" y="340" text-anchor="middle" ${F} font-weight="700" font-size="13" fill="#1F6F78">se corrige y se vuelve a intentar</text></g><g data-paso="2" data-anim="resaltar"><circle cx="550" cy="200" r="16" fill="#A63D2F"/>${caja(480, 60, 140, 96, "#A63D2F", "#FBEAE6", "Acreditación", "al final:", "¿qué logró?")}</g></svg>`,
+      notas: "Sección 6.3 del plan: la evaluación forma parte de la relación entre maestro y alumno, retroalimenta mediante el diálogo, la observación y el trabajo con los errores, y distingue la evaluación formativa de la acreditación como dos momentos distintos. También critica que la calificación numérica fragmente el conocimiento y cargue la responsabilidad solo en el alumno.",
+      pasos: [
+        { num: "Momento 1", titulo: "Diagnóstica", color: "#2E5E8C", texto: "Al inicio: ¿qué sabe ya el alumno de este PDA? **No es para calificar**, es para saber de dónde parte cada uno y ajustar las sesiones.", ejemplo: "Pedir un párrafo breve a un amigo y ver si ya usa alguna comparación o solo escribe datos." },
+        { num: "Momento 2", titulo: "Formativa: la que más importa", color: "#1F6F78", texto: "Durante el proceso, **pegada a cada actividad**. El alumno debe poder contestar tres preguntas: **¿a dónde voy?** (criterios conocidos desde el inicio), **¿dónde estoy?** (retroalimentación) y **¿qué hago para llegar?**", ejemplo: "Boleto de salida con una metáfora y una comparación; revisión del borrador con la rúbrica entre compañeros y luego con la maestra." },
+        { num: "Momento 3", titulo: "Acreditación", color: "#A63D2F", texto: "Al final: el balance de lo logrado. Aquí sí hay calificación, con **evidencias que se fueron mejorando**, no con un solo producto que nunca se retroalimentó.", ejemplo: "La carta final calificada con la **misma rúbrica** que se usó en el borrador; y el examen del periodo." },
+        { num: "Para no confundir", titulo: "Formativa no es «con puntos»", color: "#16213A", pregunta: "Si a cada actividad le pongo puntos que suman la calificación, ¿ya es evaluación formativa?", respuesta: "**No.** Es sumativa en pedacitos. Es formativa cuando lo que se observa **regresa al alumno** como retroalimentación y le permite **mejorar antes** de la versión que se acredita." }
+      ] },
+
+    { tipo: "tablaPasos",
+      titulo: "Instrumentos: con qué se evalúa",
+      columnas: ["Instrumento", "Sirve para", "Ejemplo"],
+      filas: [
+        ["**Rúbrica**", "Productos complejos, con criterios y niveles de logro", "Carta personal: estructura, recursos literarios, expresión de emociones, voz de la comunidad, ortografía"],
+        ["**Lista de cotejo**", "Verificar si algo está o no está", "Tarjeta: ¿tiene estructura de carta? ¿usa dos recursos? ¿el equipo los explica?"],
+        ["**Boleto de salida**", "Saber en dos minutos quién entendió la sesión", "«Escribe una metáfora sobre tu familia»"],
+        ["**Coevaluación**", "Que los alumnos se retroalimenten con criterios", "Revisión del borrador de un compañero con la rúbrica"],
+        ["**Autoevaluación**", "Que el alumno piense sobre su propio aprendizaje (metacognición)", "¿Qué aprendí? ¿Qué se me dificultó? ¿Qué necesito mejorar?"]
+      ],
+      densa: true,
+      pie: "Los criterios **salen del PDA**, y el alumno los conoce **el día que empieza**, no el día que recibe la calificación.",
+      notas: "Una rúbrica no es para el maestro: es el mapa de lo que se espera del alumno. Escribirla con palabras que un adolescente entienda." },
+
+    { tipo: "tablaPasos",
+      titulo: "Un neuromito que se cuela en las planeaciones: los estilos de aprendizaje",
+      columnas: ["", "Lo que dice el mito", "Lo que dice la evidencia"],
+      filas: [
+        ["**La idea**", "Cada alumno es visual, auditivo o kinestésico y aprende mejor si se le enseña en su estilo.", "Las personas tienen **preferencias**, pero no se ha demostrado que enseñar según ellas **mejore el aprendizaje** (Pashler y colaboradores, 2008)."],
+        ["**El riesgo**", "Aplicar un test y «adaptar» la clase.", "**Encasilla** («yo no aprendo escuchando») y **quita tiempo** que no mejora nada."],
+        ["**En su lugar**", "—", "**Diseño Universal para el Aprendizaje**: presentar cada tema de varias formas **para todos**, y dar varias formas de participar y de demostrar lo aprendido."]
+      ],
+      densa: true,
+      pie: "El **contenido decide el canal**: la ortografía se aprende escribiendo y la pronunciación escuchando, sin importar el «estilo» de nadie.",
+      notas: "Pashler, McDaniel, Rohrer y Bjork (2008). Learning styles: concepts and evidence. Psychological Science in the Public Interest. Revisaron la evidencia de que adaptar la enseñanza al estilo mejora los resultados y no la encontraron. La intención de conocer a los alumnos es buena: el instrumento correcto es el diagnóstico de saberes previos, de comprensión lectora y de intereses y contexto." },
+
+    { tipo: "pausa" },
+
+    /* ============== PARTE 5 · DE PUNTA A PUNTA ============== */
+    { tipo: "portadaDia",
+      tema: "Parte 5",
+      titulo: "La cadena de punta a punta",
+      subtitulo: "Un mismo ejemplo recorrido de los fundamentos a la evaluación: la carta personal en primero de secundaria" },
+
+    { tipo: "diagramaPasos",
+      titulo: "Una carta, ocho eslabones",
+      intro: "Ahora la misma figura, pero con un solo ejemplo en cada eslabón. Avanza (→).",
+      svg: CADENA_SVG,
+      notas: "Este recorrido es el que se puede hacer con cualquier planeación. Conviene hacerlo en voz alta con el docente: que sea él quien diga qué va en cada eslabón de su propio proyecto.",
+      pasos: [
+        { num: "Fundamentos", titulo: "Por qué escribir cartas", color: "#16213A", texto: "Se aprende **transformando** una situación real (sociocrítico) y **desde el contexto** del alumno (conocimiento situado).", ejemplo: "Escribir no es un ejercicio escolar: es una forma de cambiar cómo nos tratamos." },
+        { num: "Perfil de egreso", titulo: "A qué rasgos aporta", color: "#8E5BA8", texto: "Rasgo **IX**: se comunica en su lengua y en otros lenguajes. Rasgo **IV**: valora sus capacidades afectivas para mejorar él y su comunidad.", ejemplo: "Un alumno que sabe decir lo que siente con palabras, sin golpes." },
+        { num: "Campo y fase", titulo: "Dónde está", color: "#2E5E8C", texto: "Campo **Lenguajes**, disciplina **Español**, **fase 6**, primer grado.", ejemplo: "Vinculación posible con Artes y con Formación Cívica y Ética." },
+        { num: "Programa sintético", titulo: "Contenido y PDA", color: "#3F7A4F", texto: "Contenido: **recursos literarios** para expresar emociones. PDA: **identifica** recursos literarios y los **emplea** en cartas personales y biografías.", ejemplo: "Los verbos piden dos tipos de actividad: reconocer y producir." },
+        { num: "Programa analítico", titulo: "Por qué en esta escuela", color: "#C98A2C", texto: "**Lectura de la realidad:** la escuela registra muchos conflictos entre compañeros. **Contextualización:** escribir para expresar emociones con respeto. **Codiseño:** incluir dichos y expresiones de las familias campechanas.", ejemplo: "El contenido nacional, con nombre y apellido de esta comunidad." },
+        { num: "Planeación", titulo: "El proyecto", color: "#A63D2F", texto: "«Mis sentimientos en el papel», con proyectos comunitarios: **problema** y encuesta en casa; **acción** con borrador y revisión; **intervención** con entrega de la carta y respuesta de la familia.", ejemplo: "Pregunta guía: ¿cómo puede la escritura ayudarnos a decir lo que sentimos y convivir mejor?" },
+        { num: "Actividades", titulo: "Lo que hace el alumno", color: "#6B4E2E", texto: "**Identifica** y subraya metáforas y comparaciones en un correo modelo. **Emplea** al menos dos recursos en la carta colectiva de la tarjeta y luego en su carta personal.", ejemplo: "Cada actividad lleva entre paréntesis la parte del PDA que trabaja." },
+        { num: "Evaluación", titulo: "Cómo sabemos que aprendió", color: "#1F6F78", texto: "**Diagnóstica:** párrafo inicial. **Formativa:** boleto de salida y rúbrica aplicada al borrador. **Acreditación:** la carta final con la misma rúbrica.", ejemplo: "El alumno conoce la rúbrica desde que empieza a escribir." },
+        { num: "Atraviesan todo", titulo: "Los ejes que se ven", color: "#8A6A12", texto: "**Interculturalidad crítica:** la voz de la familia en la carta. **Apropiación de las culturas por la lectura y la escritura:** escribir para alguien de verdad. **Inclusión:** quien no puede escribir, dicta.", ejemplo: "Dos o tres ejes que se notan, no siete en el formato." }
+      ] },
+
+    { tipo: "tema",
+      etiqueta: "Para toda la carrera",
+      titulo: "Cinco preguntas antes de entregar una planeación",
+      puntos: [
+        "¿Qué **problema** de mis alumnos atiende este proyecto, y de qué parte del **programa analítico** sale?",
+        "¿Qué parte del **PDA** demuestra el alumno en **cada sesión**?",
+        "¿Cómo sé, **antes del producto final**, quién no está entendiendo?",
+        "¿Mis alumnos conocen **desde el inicio** cómo los voy a evaluar?",
+        "¿Qué **cambió fuera del salón** gracias a este proyecto, y a qué **rasgo del perfil** aportó?"
+      ],
+      pasoAPaso: true,
+      notas: "Estas cinco preguntas recorren la cadena de abajo hacia arriba. Sirven para autoevaluarse y para acompañar a otros docentes." },
+
+    { tipo: "repaso",
+      titulo: "Repaso final",
+      preguntas: [
+        { pregunta: "¿Cuáles son los tres planos del programa analítico?", respuesta: "Análisis del contexto socioeducativo (lectura de la realidad), contextualización y codiseño." },
+        { pregunta: "¿Qué pregunta contesta cada marco del plan?", respuesta: "Filosófico-político: ¿por qué y para qué educamos? Curricular: ¿qué se enseña? Pedagógico: ¿cómo se enseña, se aprende y se evalúa?" },
+        { pregunta: "¿Qué diferencia hay entre **contenido** y **PDA**?", respuesta: "El contenido es el qué se aprende; el PDA es cómo se ve el avance del alumno en ese contenido en cada grado, y es lo que se evalúa." },
+        { pregunta: "¿Qué permite el **codiseño** que no permite la contextualización?", respuesta: "Agregar contenidos locales que no vienen en el programa sintético." },
+        { pregunta: "¿Qué metodología se sugiere para Lenguajes y cuáles son sus fases?", respuesta: "Aprendizaje basado en proyectos comunitarios: planeación, acción e intervención." },
+        { pregunta: "¿Cuándo una evaluación es **formativa**?", respuesta: "Cuando lo observado regresa al alumno como retroalimentación y le permite mejorar antes de la acreditación." },
+        { pregunta: "¿Por qué los **estilos de aprendizaje** son un neuromito?", respuesta: "Porque no hay evidencia de que enseñar según el estilo preferido mejore el aprendizaje; en su lugar se usa el Diseño Universal para el Aprendizaje." },
+        { pregunta: "¿Qué idea epistemológica explica que exista el **programa analítico**?", respuesta: "El **conocimiento situado**: se aprende desde el contexto de cada comunidad." },
+        { pregunta: "Completa la frase: el conocimiento en la NEM se construye…", respuesta: "…en comunidad, desde el contexto, dialogando entre saberes y para transformar la realidad." }
+      ] },
+
+    { tipo: "tablaPasos",
+      titulo: "Para seguir estudiando",
+      columnas: ["Fuente", "Qué buscar ahí"],
+      filas: [
+        ["**Constitución Política de los Estados Unidos Mexicanos, artículo 3.º** (reforma de 2019)", "El derecho a la educación, sus criterios y el papel del magisterio."],
+        ["**Ley General de Educación (2019)**, artículos 23, 29 y 30", "Planes y programas, contenidos regionales (base del codiseño) y lo que deben incluir los programas."],
+        ["**SEP (2022). Plan de Estudio para la educación preescolar, primaria y secundaria**", "Los cuatro elementos (introducción), los fundamentos (sección 6), el perfil de egreso (sección 7) y la organización curricular (sección 8)."],
+        ["**SEP. Programa sintético de la fase 6**", "Los contenidos y los PDA de cada disciplina, grado por grado."],
+        ["**Freire, P. (1970). Pedagogía del oprimido**", "La educación bancaria, el diálogo y la praxis."],
+        ["**Morin, E. (1999). Los siete saberes necesarios para la educación del futuro**", "El pensamiento complejo y la crítica a la fragmentación."],
+        ["**Sousa Santos, B. (2009). Una epistemología del sur**", "La ecología de saberes."],
+        ["**Pashler, H. y otros (2008). Learning styles: concepts and evidence**", "La revisión que desmonta el mito de los estilos de aprendizaje."]
+      ],
+      columnaFija: false,
+      revelar: "fila",
+      densa: true,
+      pie: "El **libro de texto de la materia** desarrolla estos autores en los Temas 3 a 6 y la NEM en el Tema 10." },
+
+    { tipo: "cierre",
+      titulo: "Para llevarte",
+      evidencia: "Poder recorrer **cualquier planeación** de abajo hacia arriba: evaluación, actividad, PDA, contenido contextualizado, perfil de egreso y fundamentos.",
+      materiales: "Plan de Estudio 2022, programa sintético de la fase, **programa analítico de tu escuela** y el libro de la materia.",
+      proxima: "Toma tu planeación más reciente y marca qué eslabón **falta o está suelto**. Ese es tu siguiente paso como docente." }
+  ]
+};
+</script>
+<script src="motor.js?v=2026120303"></script>
+</body>
+</html>

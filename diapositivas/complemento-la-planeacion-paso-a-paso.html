@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>La planeación paso a paso · Material complementario · Epistemología y Pedagogía</title>
+</head>
+<body>
+<!-- =====================================================================
+     MATERIAL COMPLEMENTARIO · La planeación paso a paso
+     Qué partes lleva una planeación didáctica de la Nueva Escuela Mexicana,
+     en qué orden se arma, las preguntas para ubicarse ANTES de planear y las
+     preguntas para verificar DESPUÉS, errores frecuentes y una lista de cotejo.
+     Continúa «Del fundamento al aula». Ejemplo: proyecto de Español de primer
+     grado «Mis sentimientos en el papel» (cartas personales).
+     Lo que va en "notas" solo lo ve el docente (tecla S, o ?docente al final).
+     ===================================================================== -->
+<script>
+const F = "font-family=\"Public Sans,sans-serif\"";
+// Las partes de la planeación, en el orden en que se piensan (no en el que se llenan)
+const PARTES = [
+  ["#16213A", "#E9E6F2", "1 · Datos generales", "escuela, grado, grupos, periodo, campo, disciplina"],
+  ["#C98A2C", "#F7EEDB", "2 · El problema", "situación real del grupo, del programa analítico"],
+  ["#3F7A4F", "#E6F2E8", "3 · Contenido y PDA", "del programa sintético, contextualizado"],
+  ["#8E5BA8", "#F1E8F6", "4 · Propósito y productos", "qué lograrán y con qué lo demostrarán"],
+  ["#2E5E8C", "#E3EEF7", "5 · Metodología y ejes", "proyecto sociocrítico · dos o tres ejes que se vean"],
+  ["#A63D2F", "#FBEAE6", "6 · Secuencia por fases", "sesiones con inicio, desarrollo y cierre"],
+  ["#6B4E2E", "#F3ECE3", "7 · Actividades y evidencias", "cada una amarrada a una parte del PDA"],
+  ["#1F6F78", "#E2F1F2", "8 · Evaluación", "momentos, instrumentos y criterios"],
+  ["#5B6B2E", "#EEF2E2", "9 · Inclusión y recursos", "ajustes razonables, materiales, vinculación"]
+];
+const PARTES_SVG = `<svg viewBox="0 0 640 640" role="img" aria-label="Las nueve partes de una planeación didáctica">` +
+  PARTES.map(([c, f, t, s], i) => { const y = 10 + i * 69;
+    return `<g data-paso="${i}" data-anim="resaltar">${i ? `<path d="M320,${y - 13} V${y - 2}" stroke="${c}" stroke-width="4"/>` : ""}<rect x="20" y="${y}" width="600" height="56" rx="14" fill="${f}" stroke="${c}" stroke-width="4"/><text x="320" y="${y + 24}" text-anchor="middle" ${F} font-weight="700" font-size="17" fill="${c}">${t}</text><text x="320" y="${y + 45}" text-anchor="middle" ${F} font-size="13.5" fill="#16213A">${s}</text></g>`; }).join("") + `</svg>`;
+
+const PRESENTACION = {
+  materia: "Epistemología y Pedagogía",
+
+  diapositivas: [
+    { tipo: "portadaDia",
+      tema: "Material complementario · Para estudiar y consultar",
+      dia: "Nueva Escuela Mexicana · Planeación didáctica",
+      titulo: "La planeación paso a paso",
+      subtitulo: "Qué partes lleva, en qué orden se piensa, qué preguntarse antes de planear y cómo verificarla antes de entregarla",
+      notas: "Continúa «Del fundamento al aula». Aquella explica la cadena del artículo 3.º a la evaluación; esta baja al documento concreto que hace cada maestro. Sirve para docentes que empiezan, para acompañamiento directivo y para futuros docentes del curso." },
+
+    { tipo: "objetivos",
+      titulo: "Al terminar podrás",
+      intro: "Una planeación no es un formato que se llena: es **una decisión pensada** sobre qué van a aprender tus alumnos, por qué, cómo y cómo lo sabrás.",
+      puntos: [
+        "Reconocer las **nueve partes** de una planeación y para qué sirve cada una.",
+        "Planear **en el orden correcto**: del problema y el PDA a las actividades, no al revés.",
+        "Hacerte las **preguntas para ubicarte** antes de escribir una línea.",
+        "Usar las **preguntas de verificación** y la **lista de cotejo** antes de entregar.",
+        "Evitar los **errores más frecuentes** de quien empieza."
+      ],
+      pasoAPaso: true },
+
+    { tipo: "tema",
+      etiqueta: "Antes de empezar",
+      titulo: "Planear al revés: el diseño inverso",
+      puntos: [
+        "El error común: empezar por las actividades («¿qué hago el lunes?») y al final buscar qué contenido les queda.",
+        "El orden que funciona es **al revés**: primero **qué deben lograr** (el PDA), después **cómo sabré que lo lograron** (la evaluación), y al final **qué harán** para lograrlo (las actividades).",
+        "Se le llama **diseño inverso** (Wiggins y McTighe, *Understanding by Design*, 1998).",
+        "Encaja con la NEM: la evaluación formativa se piensa **junto con** la actividad, no después."
+      ],
+      pasoAPaso: true,
+      notas: "Grant Wiggins y Jay McTighe proponen tres etapas: identificar los resultados deseados, determinar la evidencia aceptable y planear las experiencias de aprendizaje. En la NEM: PDA, evaluación y actividades, dentro de un proyecto que parte de un problema." },
+
+    { tipo: "diagramaPasos",
+      titulo: "Las nueve partes de una planeación",
+      intro: "En este orden se piensan. Avanza (→) y se enciende cada parte con lo que debe llevar.",
+      svg: PARTES_SVG,
+      notas: "Los formatos cambian de escuela a escuela; las partes no. Si el formato de la escuela no tiene un espacio para alguna, se agrega o se escribe dentro de otra. Lo que no se vale es que falte.",
+      pasos: [
+        { num: "Parte 1", titulo: "Datos generales", color: "#16213A", texto: "Escuela, turno, grado, grupos, periodo o mes, número de planeación, campo formativo, disciplina y nombre del maestro.", ejemplo: "Secundaria técnica, turno vespertino, Español, primero G, H e I, diciembre, planeación 4, campo Lenguajes." },
+        { num: "Parte 2", titulo: "El problema", color: "#C98A2C", texto: "La **situación real** del grupo o de la comunidad que el proyecto atiende. Sale del **programa analítico** de la escuela, y de ahí se formula una **pregunta guía**.", ejemplo: "«En casa y en el salón casi no decimos lo que sentimos; lo callamos o lo sacamos con enojo». Pregunta guía: ¿cómo puede la escritura ayudarnos a decirlo y convivir mejor?" },
+        { num: "Parte 3", titulo: "Contenido y PDA", color: "#3F7A4F", texto: "Copiados **tal cual** del programa sintético, más el **contenido contextualizado** del programa analítico. Hay que leer los **verbos** del PDA: dicen qué actividades hacen falta.", ejemplo: "PDA: **identifica** recursos literarios y los **emplea** en cartas personales y biografías. Si solo se trabajan cartas, se dice dónde van las biografías." },
+        { num: "Parte 4", titulo: "Propósito y productos", color: "#8E5BA8", texto: "El **propósito** dice qué lograrán los alumnos y para qué, en una o dos líneas. Los **productos** son las evidencias: uno individual y, si aplica, uno colectivo.", ejemplo: "Individual: carta personal con al menos dos recursos literarios. Colectivo: tarjeta gigante con una carta a la comunidad escolar." },
+        { num: "Parte 5", titulo: "Metodología y ejes", color: "#2E5E8C", texto: "La **metodología sociocrítica** (en Lenguajes, proyectos comunitarios) y **dos o tres ejes articuladores** que de verdad se vean en las actividades. Si aplica, la **vinculación** con otras disciplinas.", ejemplo: "Interculturalidad crítica: la carta incluye un dicho de la familia. Vinculación con Artes en el diseño de la tarjeta." },
+        { num: "Parte 6", titulo: "Secuencia por fases", color: "#A63D2F", texto: "Las sesiones ordenadas por las **fases de la metodología**, cada una con inicio, desarrollo y cierre, tiempos y fecha.", ejemplo: "Planeación (problema y saberes previos), Acción (estudio y producción) e Intervención (difusión y valoración de lo que cambió)." },
+        { num: "Parte 7", titulo: "Actividades y evidencias", color: "#6B4E2E", texto: "Lo que **hace el alumno** en cada sesión, con un verbo observable, y la **evidencia** que deja. Junto a cada una, **qué parte del PDA** trabaja.", ejemplo: "«Subraya con colores dos metáforas y una comparación en el correo modelo» (identifica recursos literarios)." },
+        { num: "Parte 8", titulo: "Evaluación", color: "#1F6F78", texto: "Los **momentos** (diagnóstico, formativo, acreditación), los **instrumentos** (rúbrica, lista de cotejo, boleto de salida), los **criterios** que salen del PDA y **quién evalúa**.", ejemplo: "Rúbrica de la carta aplicada al borrador (coevaluación) y a la versión final (maestra)." },
+        { num: "Parte 9", titulo: "Inclusión y recursos", color: "#5B6B2E", texto: "Los **ajustes razonables** para alumnos que enfrentan barreras, los **materiales** y los **recursos** de cada sesión, y un espacio de **observaciones** para anotar qué funcionó.", ejemplo: "Quien tiene dificultad para escribir dicta su borrador; quien no tiene a quién escribir elige a un maestro o un vecino." }
+      ] },
+
+    { tipo: "tablaPasos",
+      titulo: "Cada parte responde a una pregunta",
+      columnas: ["Parte", "Pregunta que responde", "Marco del plan"],
+      filas: [
+        ["**El problema**", "¿Por qué este proyecto, con estos alumnos, ahora?", "Filosófico-político"],
+        ["**Contenido y PDA**", "¿Qué van a aprender?", "Curricular"],
+        ["**Propósito y productos**", "¿Para qué, y con qué lo van a demostrar?", "Curricular"],
+        ["**Metodología y ejes**", "¿Cómo lo vamos a trabajar y desde qué mirada?", "Pedagógico"],
+        ["**Secuencia y actividades**", "¿Qué hará el alumno, sesión por sesión?", "Pedagógico"],
+        ["**Evaluación**", "¿Cómo sabré que aprendió, y cómo lo ayudo a mejorar?", "Pedagógico"],
+        ["**Inclusión**", "¿Quién podría quedarse fuera y qué hago para que no pase?", "Filosófico-político y pedagógico"]
+      ],
+      revelar: "fila",
+      densa: true,
+      pie: "Una planeación completa toca **los tres marcos**: sabe para qué enseña, qué enseña y cómo enseña y evalúa." },
+
+    { tipo: "pausa" },
+
+    /* ============== ANTES DE PLANEAR ============== */
+    { tipo: "portadaDia",
+      tema: "Antes de planear",
+      titulo: "Preguntas para ubicarte",
+      subtitulo: "Contéstalas antes de abrir el formato: te dicen de dónde partes y hacia dónde vas" },
+
+    { tipo: "tema",
+      etiqueta: "Antes · 1",
+      titulo: "Sobre tus alumnos",
+      puntos: [
+        "¿Qué sé de mis alumnos **antes** de planear: qué saben del tema, cómo leen, qué les interesa, cómo es su casa?",
+        "¿Qué me dijo el **diagnóstico** del grupo y el de la escuela? ¿Qué no sé todavía y necesito averiguar?",
+        "¿Qué alumno creo que va a batallar más con este proyecto? **¿Qué voy a hacer distinto por él?**",
+        "¿Hay alumnos con **barreras** para aprender o participar? ¿Qué ajuste razonable necesitan?"
+      ],
+      pasoAPaso: true,
+      notas: "Si la respuesta a la primera pregunta es «casi nada», el primer paso del proyecto es un diagnóstico breve. No un test de estilos de aprendizaje (es un neuromito): saberes previos, comprensión lectora e intereses." },
+
+    { tipo: "tema",
+      etiqueta: "Antes · 2",
+      titulo: "Sobre el problema y el sentido",
+      puntos: [
+        "¿Qué **problema** de mis alumnos, de su casa o de la escuela quiere atender este proyecto?",
+        "¿De qué parte del **programa analítico** de mi escuela sale?",
+        "Si un alumno me pregunta «¿y esto para qué?», ¿qué le contesto **en una sola frase**?",
+        "¿Qué me gustaría que **cambiara** fuera del salón si el proyecto sale bien?",
+        "¿Quién, fuera del aula, se va a **enterar** de que el proyecto existió?"
+      ],
+      pasoAPaso: true },
+
+    { tipo: "tema",
+      etiqueta: "Antes · 3",
+      titulo: "Sobre el contenido y el PDA",
+      puntos: [
+        "¿Qué **verbos** tiene mi PDA? ¿Qué actividad necesito para cada uno?",
+        "¿El PDA menciona **varios productos o textos**? ¿Los voy a trabajar todos o diré dónde van los demás?",
+        "¿Qué deben saber **antes** mis alumnos para poder lograr este PDA?",
+        "Si mis alumnos olvidaran todo dentro de cinco años, ¿qué me gustaría que todavía **supieran hacer**?",
+        "¿A qué **rasgo del perfil de egreso** le aporta este proyecto?"
+      ],
+      pasoAPaso: true },
+
+    { tipo: "tema",
+      etiqueta: "Antes · 4",
+      titulo: "Sobre la evaluación (sí, antes de las actividades)",
+      puntos: [
+        "¿Cómo se ve un alumno que **ya logró** el PDA? ¿Qué puede hacer que antes no?",
+        "¿Con qué **producto** lo va a demostrar?",
+        "¿Qué **criterios** voy a revisar en ese producto? ¿Los podrían entender mis alumnos?",
+        "¿Cómo voy a saber, **a mitad del proyecto**, quién no está entendiendo?",
+        "¿Hay compromisos de la escuela (concursos, eventos) que debo **integrar** al proyecto en vez de dejarlos aparte?"
+      ],
+      pasoAPaso: true,
+      notas: "La última pregunta viene de un caso real: una tarjeta navideña de un concurso escolar que ocupaba tres sesiones de Español sin relación con el PDA. Integrada como carta colectiva con recursos literarios, se volvió un ensayo en equipo de la carta individual." },
+
+    /* ============== MIENTRAS PLANEAS ============== */
+    { tipo: "portadaDia",
+      tema: "Mientras planeas",
+      titulo: "Cómo escribir cada sesión",
+      subtitulo: "Inicio, desarrollo y cierre; actividades que dejan evidencia; tiempos realistas" },
+
+    { tipo: "tablaPasos",
+      titulo: "La anatomía de una sesión",
+      columnas: ["Momento", "Para qué sirve", "Ejemplo (sesión de recursos literarios, 50 minutos)"],
+      filas: [
+        ["**Inicio** (5 a 10 min)", "Recuperar lo anterior, presentar el propósito del día y despertar el interés.", "Leen en voz alta dos frases: «estoy cansado» y «estoy muerto de cansancio». ¿Cuál dice más? ¿Por qué?"],
+        ["**Desarrollo** (30 a 35 min)", "Que el alumno trabaje el PDA: analiza, practica, produce. Es la parte más larga.", "En parejas subrayan con colores la metáfora, la comparación, la hipérbole y la personificación en el correo modelo."],
+        ["**Cierre** (5 a 10 min)", "Comprobar qué se aprendió y dejar una evidencia.", "Boleto de salida: escribe una metáfora y una comparación sobre tu familia."],
+        ["**Evidencia**", "Lo que la maestra puede revisar en dos minutos.", "El boleto de salida."],
+        ["**Parte del PDA**", "Para no perder el rumbo.", "Identifica recursos literarios."]
+      ],
+      densa: true,
+      pie: "Cada sesión cierra con **algo que se pueda revisar**: así la evaluación formativa sucede todos los días, no solo al final." },
+
+    { tipo: "tablaPasos",
+      titulo: "Verbos que sirven y verbos que no",
+      columnas: ["Evita (no se ve)", "Prefiere (se ve y se revisa)"],
+      filas: [
+        ["**Conocer**, **comprender**, **saber**", "**Identifica**, **explica con sus palabras**, **da un ejemplo**"],
+        ["**Reflexionar**", "**Escribe** dos razones, **compara** dos textos, **responde** una pregunta"],
+        ["**Trabajar** en equipo", "**Elabora** en equipo un borrador y **presenta** lo que hizo cada integrante"],
+        ["**Ver** un video", "**Anota** tres ideas del video y **elige** la que más le sirve para su carta"],
+        ["**Se explica** el tema (es del maestro)", "**Subraya**, **clasifica**, **corrige**, **escribe**: lo hace el alumno"]
+      ],
+      columnaFija: false,
+      revelar: "fila",
+      densa: true,
+      pie: "Si una actividad usa un verbo de la izquierda, pregúntate: **¿qué haría el alumno que yo pudiera ver?**" },
+
+    { tipo: "tema",
+      etiqueta: "Reglas prácticas",
+      titulo: "Al escribir la secuencia",
+      puntos: [
+        "Junto a cada actividad, escribe **entre paréntesis** qué parte del PDA trabaja. Si no puedes, revisa la actividad.",
+        "**Primero lo hacemos juntos, después lo haces tú**: modelo, práctica guiada y práctica individual.",
+        "La **retroalimentación** va sobre el **borrador**, antes de la versión que se califica.",
+        "Los **eventos escolares** (concursos, posadas, honores) se marcan, pero no cuentan como sesiones de aprendizaje si no trabajan el PDA.",
+        "Calcula **tiempos reales**: pasar lista, organizar equipos y repartir material también consume minutos.",
+        "Deja un espacio de **observaciones** y llénalo después de dar la clase: es tu diario de mejora."
+      ],
+      pasoAPaso: true,
+      notas: "El modelo de «yo lo hago, lo hacemos juntos, lo haces tú» se conoce como traspaso gradual de la responsabilidad (Pearson y Gallagher, 1983)." },
+
+    /* ============== DESPUÉS DE PLANEAR ============== */
+    { tipo: "portadaDia",
+      tema: "Después de planear",
+      titulo: "Preguntas para verificar",
+      subtitulo: "Antes de entregarla, léela como la leería otra persona y contesta con honestidad" },
+
+    { tipo: "tablaPasos",
+      titulo: "Verifica la coherencia: recorre la cadena hacia arriba",
+      columnas: ["Pregunta", "Si la respuesta es «no»…"],
+      filas: [
+        ["¿Cada **actividad** dice qué parte del PDA trabaja?", "Escríbelo; si no encuentras qué parte, cambia la actividad."],
+        ["¿Todos los **verbos del PDA** tienen al menos una actividad?", "Agrega la que falta o explica dónde se trabaja."],
+        ["¿El **producto final** demuestra el PDA completo?", "Ajusta el producto o sus criterios."],
+        ["¿Los **criterios** de evaluación salen del PDA?", "Reescríbelos desde los verbos y la finalidad del PDA."],
+        ["¿El **problema** del inicio se retoma al final?", "Agrega una sesión para valorar qué cambió."],
+        ["¿Los **ejes** que escribiste se ven en alguna actividad?", "Quita los que no se ven o agrega dónde se verían."]
+      ],
+      revelar: "fila",
+      densa: true },
+
+    { tipo: "tema",
+      etiqueta: "Después · la mirada del alumno",
+      titulo: "Léela como si fueras tu alumno",
+      puntos: [
+        "¿Sabría desde el primer día **qué vamos a hacer y para qué**?",
+        "¿Sabría **cómo lo van a evaluar** antes de entregar su trabajo?",
+        "¿Tiene **momentos para corregir** antes de la calificación?",
+        "¿Hay algo en el proyecto que **le importe a él** o a su familia?",
+        "¿El alumno que más batalla tiene **una forma de participar**?"
+      ],
+      pasoAPaso: true },
+
+    { tipo: "tema",
+      etiqueta: "Después · la mirada de otro",
+      titulo: "Léela como la leería tu directivo",
+      puntos: [
+        "Si otro maestro tuviera que dar mi clase mañana, ¿**podría hacerlo** solo con mi planeación?",
+        "¿Se nota **de qué escuela y de qué grupo** es, o serviría igual para cualquiera del país?",
+        "¿Lo que **dice arriba** (ejes, propósito, vinculación) **se cumple abajo** (en las sesiones)?",
+        "¿Qué parte de esta planeación me hace sentir **más orgulloso**? ¿Y cuál sé que está floja?",
+        "Si pudiera cambiar **solo tres cosas**, ¿cuáles serían?"
+      ],
+      pasoAPaso: true,
+      notas: "Las dos últimas preguntas sirven también en el acompañamiento directivo: que el docente diga primero lo que ve, antes de recibir observaciones." },
+
+    { tipo: "tablaPasos",
+      titulo: "Lista de cotejo de la planeación",
+      columnas: ["Elemento", "Está y se cumple"],
+      filas: [
+        ["Datos generales completos", "☐"],
+        ["Problema real y pregunta guía, tomados del programa analítico", "☐"],
+        ["Contenido y PDA del programa sintético, y contenido contextualizado", "☐"],
+        ["Propósito claro y productos individual y colectivo", "☐"],
+        ["Metodología sociocrítica con sus fases nombradas", "☐"],
+        ["Dos o tres ejes articuladores que se ven en actividades", "☐"],
+        ["Sesiones con inicio, desarrollo, cierre, tiempos y fecha", "☐"],
+        ["Cada actividad con verbo observable, evidencia y parte del PDA", "☐"],
+        ["Evaluación con momentos, instrumentos y criterios", "☐"],
+        ["Ajustes razonables para la inclusión", "☐"],
+        ["Cierre que valora qué cambió fuera del aula", "☐"],
+        ["Espacio de observaciones para después de la clase", "☐"]
+      ],
+      revelar: "fila",
+      densa: true,
+      pie: "Si falta una casilla, **todavía no está lista**. No importa el formato: importa que estén las partes." },
+
+    /* ============== ERRORES FRECUENTES ============== */
+    { tipo: "tablaPasos",
+      titulo: "Errores frecuentes de quien empieza (y cómo corregirlos)",
+      columnas: ["Error", "Cómo se ve", "Cómo se corrige"],
+      filas: [
+        ["**Proyecto sin problema**", "«Llega Navidad, hagamos tarjetas»", "Partir de una situación real del grupo y una pregunta guía"],
+        ["**PDA copiado y olvidado**", "El PDA dice cartas y biografías; la secuencia solo trabaja cartas", "Una actividad por cada verbo y por cada producto, o aclararlo"],
+        ["**Actividades del maestro**", "«Se explica…», «se presenta…»", "Escribir lo que hace el alumno con un verbo observable"],
+        ["**Evaluación de nombre**", "«Diagnóstica, formativa, sumativa» y nada más", "Instrumento, criterios, momento y quién evalúa"],
+        ["**Ejes de adorno**", "Cinco ejes definidos, ninguno en las actividades", "Dos o tres ejes con una actividad cada uno"],
+        ["**Actividad sin PDA**", "Tres sesiones de recortar y decorar", "Integrarla al PDA o pasarla a la disciplina que corresponde"],
+        ["**Retroalimentación tardía**", "Se califica y después se retroalimenta", "Retroalimentar el borrador con la misma rúbrica"],
+        ["**Neuromitos**", "Test de estilos de aprendizaje", "Diagnóstico de saberes previos y Diseño Universal para el Aprendizaje"]
+      ],
+      revelar: "fila",
+      densa: true,
+      notas: "Todos estos errores salieron de una planeación real de una docente que empieza, que por lo demás tenía una secuencia muy bien hecha: la escritura como proceso, un destinatario real y autoevaluación. Lo que faltaba era el marco." },
+
+    { tipo: "repaso",
+      titulo: "Repaso",
+      preguntas: [
+        { pregunta: "¿En qué orden se piensa una planeación según el diseño inverso?", respuesta: "Primero lo que deben lograr (PDA), después cómo sabré que lo lograron (evaluación) y al final qué harán (actividades)." },
+        { pregunta: "¿De dónde sale el **problema** del proyecto?", respuesta: "Del programa analítico de la escuela: del análisis del contexto socioeducativo." },
+        { pregunta: "¿Qué hay que escribir junto a cada actividad?", respuesta: "Entre paréntesis, qué parte del PDA trabaja." },
+        { pregunta: "¿Cuándo debe llegar la retroalimentación?", respuesta: "Sobre el borrador, antes de la versión que se califica." },
+        { pregunta: "¿Cuántos ejes conviene trabajar en un proyecto?", respuesta: "Dos o tres que se vean en las actividades, no todos en el formato." },
+        { pregunta: "Di una pregunta para verificar la planeación con la mirada del alumno.", respuesta: "Por ejemplo: ¿sabría desde el primer día qué vamos a hacer y para qué? ¿Sabría cómo lo van a evaluar?" }
+      ] },
+
+    { tipo: "cierre",
+      titulo: "Para llevarte",
+      evidencia: "Una planeación que **cualquiera puede dar** y que se puede recorrer hacia arriba: actividad, PDA, contenido contextualizado, problema y perfil de egreso.",
+      materiales: "Programa sintético de tu fase, **programa analítico de tu escuela**, la lista de cotejo de esta presentación y «Del fundamento al aula».",
+      proxima: "Antes de tu siguiente planeación: contesta las **preguntas para ubicarte**. Al terminarla: **las de verificación** y la **lista de cotejo**. Y pídele a alguien que la lea **antes** de aplicarla." }
+  ]
+};
+</script>
+<script src="motor.js?v=2026120303"></script>
+</body>
+</html>
