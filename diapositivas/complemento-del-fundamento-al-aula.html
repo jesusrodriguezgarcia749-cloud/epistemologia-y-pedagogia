@@ -22,27 +22,27 @@
 const F = "font-family=\"Public Sans,sans-serif\"";
 const caja = (x, y, w, h, color, fondo, titulo, linea1, linea2) =>
   `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="14" fill="${fondo}" stroke="${color}" stroke-width="4"/>` +
-  `<text x="${x + w / 2}" y="${y + (linea2 ? 30 : linea1 ? 34 : 42)}" text-anchor="middle" ${F} font-weight="700" font-size="16" fill="${color}">${titulo}</text>` +
-  (linea1 ? `<text x="${x + w / 2}" y="${y + (linea2 ? 52 : 58)}" text-anchor="middle" ${F} font-size="13" fill="#16213A">${linea1}</text>` : "") +
-  (linea2 ? `<text x="${x + w / 2}" y="${y + 72}" text-anchor="middle" ${F} font-size="13" fill="#16213A">${linea2}</text>` : "");
+  `<text x="${x + w / 2}" y="${y + (linea2 ? 30 : linea1 ? 34 : 42)}" text-anchor="middle" ${F} font-weight="700" font-size="18" fill="${color}">${titulo}</text>` +
+  (linea1 ? `<text x="${x + w / 2}" y="${y + (linea2 ? 52 : 58)}" text-anchor="middle" ${F} font-size="14.5" fill="#16213A">${linea1}</text>` : "") +
+  (linea2 ? `<text x="${x + w / 2}" y="${y + 72}" text-anchor="middle" ${F} font-size="14.5" fill="#16213A">${linea2}</text>` : "");
 
 // La cadena completa: ocho eslabones de arriba hacia abajo y la banda de los ejes a la derecha
 const ESLABONES = [
-  ["#16213A", "#E9E6F2", "Artículo 3.º y fundamentos", "marco filosófico-político · por qué y para qué"],
-  ["#8E5BA8", "#F1E8F6", "Plan de Estudio 2022", "perfil de egreso: la meta de toda la educación básica"],
+  ["#16213A", "#E9E6F2", "Artículo 3.º y fundamentos", "filosófico-político: por qué y para qué"],
+  ["#8E5BA8", "#F1E8F6", "Plan de Estudio 2022", "perfil de egreso: la meta"],
   ["#2E5E8C", "#E3EEF7", "Campos formativos y fases", "cuatro campos · secundaria es la fase 6"],
   ["#3F7A4F", "#E6F2E8", "Programa sintético (SEP)", "contenidos y PDA por grado"],
-  ["#C98A2C", "#F7EEDB", "Programa analítico (la escuela)", "lectura de la realidad · contextualización · codiseño"],
-  ["#A63D2F", "#FBEAE6", "Planeación didáctica (el maestro)", "proyecto sociocrítico con su metodología"],
-  ["#6B4E2E", "#F3ECE3", "Actividad de aprendizaje", "lo que hace el alumno para lograr el PDA"],
-  ["#1F6F78", "#E2F1F2", "Evaluación formativa", "observar, retroalimentar y mejorar"]
+  ["#C98A2C", "#F7EEDB", "Programa analítico (escuela)", "contexto · contextualización · codiseño"],
+  ["#A63D2F", "#FBEAE6", "Planeación (el maestro)", "proyecto sociocrítico"],
+  ["#6B4E2E", "#F3ECE3", "Actividad de aprendizaje", "lo que hace el alumno: el PDA"],
+  ["#1F6F78", "#E2F1F2", "Evaluación formativa", "retroalimentar y mejorar"]
 ];
-const CADENA_SVG = `<svg viewBox="0 0 640 600" role="img" aria-label="La cadena curricular de la Nueva Escuela Mexicana, de los fundamentos a la evaluación">` +
+const CADENA_SVG = `<svg viewBox="0 0 640 650" role="img" aria-label="La cadena curricular de la Nueva Escuela Mexicana, de los fundamentos a la evaluación">` +
   ESLABONES.map(([c, f, t, s], i) => {
-    const y = 12 + i * 72;
-    return `<g data-paso="${i}" data-anim="resaltar">${i ? `<path d="M270,${y - 14} V${y - 2}" stroke="${c}" stroke-width="4"/>` : ""}<rect x="10" y="${y}" width="520" height="58" rx="14" fill="${f}" stroke="${c}" stroke-width="4"/><text x="270" y="${y + 25}" text-anchor="middle" ${F} font-weight="700" font-size="17" fill="${c}">${t}</text><text x="270" y="${y + 46}" text-anchor="middle" ${F} font-size="13.5" fill="#16213A">${s}</text></g>`;
+    const y = 6 + i * 80;
+    return `<g data-paso="${i}" data-anim="resaltar">${i ? `<path d="M262,${y - 14} V${y - 2}" stroke="${c}" stroke-width="4"/>` : ""}<rect x="4" y="${y}" width="516" height="68" rx="14" fill="${f}" stroke="${c}" stroke-width="4"/><text x="262" y="${y + 29}" text-anchor="middle" ${F} font-weight="700" font-size="23" fill="${c}">${t}</text><text x="262" y="${y + 55}" text-anchor="middle" ${F} font-size="16.5" fill="#16213A">${s}</text></g>`;
   }).join("") +
-  `<g data-paso="8" data-anim="resaltar"><rect x="550" y="12" width="80" height="562" rx="16" fill="#FFF6DD" stroke="#E9C46A" stroke-width="4"/><text transform="translate(596 293) rotate(-90)" text-anchor="middle" ${F} font-weight="700" font-size="18" fill="#8A6A12">Ejes articuladores: atraviesan todo</text></g></svg>`;
+  `<g data-paso="8" data-anim="resaltar"><rect x="538" y="6" width="96" height="632" rx="16" fill="#FFF6DD" stroke="#E9C46A" stroke-width="4"/><text transform="translate(593 322) rotate(-90)" text-anchor="middle" ${F} font-weight="700" font-size="24" fill="#8A6A12">Ejes articuladores: atraviesan todo</text></g></svg>`;
 
 // Un centro y cinco cajas alrededor (mismo trazo que la lectura epistemológica de la NEM, sesión 9)
 const ESTRELLA = (centro1, centro2, items, pie) => `<svg viewBox="0 0 640 440" role="img" aria-label="${centro1}: cinco elementos alrededor"><circle cx="320" cy="220" r="64" fill="#16213A"/><text x="320" y="214" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-weight="700" font-size="22" fill="#E9C46A">${centro1}</text><text x="320" y="240" text-anchor="middle" ${F} font-size="13" fill="#fff">${centro2}</text>` +
@@ -57,6 +57,7 @@ const TRES = (titulo, items, pie, alto = 200) => `<svg viewBox="0 0 640 ${alto +
 
 const PRESENTACION = {
   materia: "Epistemología y Pedagogía",
+  ajusteFijo: true,
 
   diapositivas: [
     { tipo: "portadaDia",
@@ -270,9 +271,9 @@ const PRESENTACION = {
       intro: "Este es el corazón: qué entiende el plan por conocimiento. Cada idea explica una pieza de la estructura. Avanza (→).",
       svg: ESTRELLA("Conocer", "en la NEM", [
         ["#8E5BA8", "#F1E8F6", "Conocimiento situado", "nace en un lugar y una cultura", "Haraway"],
-        ["#3F7A4F", "#E6F2E8", "Diálogo de saberes", "la ciencia no es el único saber", "Freire · Sousa Santos"],
-        ["#A63D2F", "#FBEAE6", "Pedagogía crítica", "leer el mundo para transformarlo", "Freire"],
-        ["#2E5E8C", "#E3EEF7", "Pensamiento complejo", "la realidad no viene en materias", "Morin"],
+        ["#3F7A4F", "#E6F2E8", "Diálogo de saberes", "no solo la ciencia sabe", "Freire · Sousa Santos"],
+        ["#A63D2F", "#FBEAE6", "Pedagogía crítica", "leer el mundo y transformarlo", "Freire"],
+        ["#2E5E8C", "#E3EEF7", "Pensamiento complejo", "no viene en materias", "Morin"],
         ["#C98A2C", "#F7EEDB", "Epistemologías del sur", "otras formas de conocer", "Sousa Santos · Quijano"]
       ], "se conoce en comunidad, desde el contexto, para transformar"),
       notas: "Si solo se recuerda una frase de toda la presentación, que sea la de la franja final. Cada idea tiene su consecuencia en la estructura: situado → programa analítico y codiseño; diálogo de saberes → interculturalidad; pedagogía crítica → proyectos sociocríticos; pensamiento complejo → campos formativos; epistemologías del sur → ejes y lo decolonial.",
@@ -579,11 +580,16 @@ const PRESENTACION = {
       notas: "Estas cinco preguntas recorren la cadena de abajo hacia arriba. Sirven para autoevaluarse y para acompañar a otros docentes." },
 
     { tipo: "repaso",
-      titulo: "Repaso final",
+      titulo: "Repaso final (1)",
       preguntas: [
         { pregunta: "¿Cuáles son los tres planos del programa analítico?", respuesta: "Análisis del contexto socioeducativo (lectura de la realidad), contextualización y codiseño." },
         { pregunta: "¿Qué pregunta contesta cada marco del plan?", respuesta: "Filosófico-político: ¿por qué y para qué educamos? Curricular: ¿qué se enseña? Pedagógico: ¿cómo se enseña, se aprende y se evalúa?" },
         { pregunta: "¿Qué diferencia hay entre **contenido** y **PDA**?", respuesta: "El contenido es el qué se aprende; el PDA es cómo se ve el avance del alumno en ese contenido en cada grado, y es lo que se evalúa." },
+      ] },
+
+    { tipo: "repaso",
+      titulo: "Repaso final (2)",
+      preguntas: [
         { pregunta: "¿Qué permite el **codiseño** que no permite la contextualización?", respuesta: "Agregar contenidos locales que no vienen en el programa sintético." },
         { pregunta: "¿Qué metodología se sugiere para Lenguajes y cuáles son sus fases?", respuesta: "Aprendizaje basado en proyectos comunitarios: planeación, acción e intervención." },
         { pregunta: "¿Cuándo una evaluación es **formativa**?", respuesta: "Cuando lo observado regresa al alumno como retroalimentación y le permite mejorar antes de la acreditación." },
@@ -617,7 +623,9 @@ const PRESENTACION = {
       proxima: "Toma tu planeación más reciente y marca qué eslabón **falta o está suelto**. Ese es tu siguiente paso como docente." }
   ]
 };
+// Tamaño de letra revisado por diapositiva (porcentaje), para que todo quepa sin achicar de más.
+PRESENTACION.diapositivas.forEach((d, i) => { const A = {1: 80, 6: 75, 22: 95, 24: 65, 25: 65, 37: 90, 39: 90, 46: 80, 47: 70}; if (A[i]) d.ajuste = A[i]; });
 </script>
-<script src="motor.js?v=2026120303"></script>
+<script src="motor.js?v=2026121401"></script>
 </body>
 </html>

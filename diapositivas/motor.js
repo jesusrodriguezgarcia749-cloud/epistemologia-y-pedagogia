@@ -365,6 +365,7 @@
     const sec = document.createElement("section");
     const fn = plantillas[d.tipo] || (window.PASOS && window.PASOS.plantillas[d.tipo]);
     sec.className = "d-" + (fn ? d.tipo : "tema");
+    if (d.ajuste) sec.dataset.fijo = d.ajuste;
     sec.innerHTML = fn ? fn(d) : `<div class="vacio">Tipo de diapositiva desconocido: “${esc(d.tipo)}”.</div>`;
     if (COLOR[d.tipo]) sec.setAttribute("data-background-color", COLOR[d.tipo]);
     const nota = [d.minutos ? "Minutos " + d.minutos : "", d.evaluacion || "", d.notas || ""].filter(Boolean).join(" · ");
@@ -493,16 +494,26 @@
         });
         if (window.PASOS) window.PASOS.activar(Reveal);
         // Que nada quede fuera de pantalla: si el contenido de la diapositiva no cabe en 720 px, se reduce la letra hasta que quepa.
+        // Alto del contenido sin contar globos flotantes (las definiciones del glosario son absolutas y engañaban a scrollHeight).
+        const alto = sec => { let m = 0; for (const c of sec.children) { if (c.matches('aside, .notes, script, style') || getComputedStyle(c).position === 'absolute') continue; m = Math.max(m, c.offsetTop + c.offsetHeight); } return m; };
         const ALTO = 700, ajustar = () => {
           const sec = Reveal.getCurrentSlide(); if (!sec) return;
-          let f = parseFloat(sec.dataset.ajuste || '100');
+          // Presentaciones con tamaños ya revisados (ajusteFijo: true): la letra se queda al 100 %, salvo «ajuste» propio de la diapositiva.
+          if (P.ajusteFijo) { sec.style.fontSize = (sec.dataset.fijo || 100) + '%'; return; }
+          // Si la diapositiva todavía no tiene su ancho final (a media transición), la medida sale falsa: se espera.
+          if (sec.offsetWidth < 1000) { setTimeout(ajustar, 200); return; }
+          // Se mide de nuevo cada vez (antes se guardaba la primera medida y, si se tomó a media transición, la letra se quedaba chica).
+          let f = 100;
           sec.style.fontSize = f + '%';
-          // La primera vez, si sobra mucho espacio, la letra crece (hasta 140 %).
-          if (!sec.dataset.ajuste) for (let i = 0; i < 8 && sec.scrollHeight < ALTO * 0.78 && f < 140; i++) { f += 5; sec.style.fontSize = f + '%'; }
-          for (let i = 0; i < 12 && sec.scrollHeight > ALTO && f > 55; i++) { f -= 5; sec.style.fontSize = f + '%'; }
+          // Si sobra mucho espacio, la letra crece (hasta 140 %).
+          for (let i = 0; i < 8 && alto(sec) * (f + 5) / f < ALTO * 0.9 && f < 140; i++) { f += 5; sec.style.fontSize = f + '%'; }
+          for (let i = 0; i < 12 && alto(sec) > ALTO && f > 55; i++) { f -= 5; sec.style.fontSize = f + '%'; }
           sec.dataset.ajuste = f; Reveal.layout();
+          // Segunda revisión ya con el acomodo final: si todavía no cabe, se reduce un poco más.
+          requestAnimationFrame(() => { let g = parseFloat(sec.style.fontSize) || f; for (let i = 0; i < 12 && alto(sec) > ALTO && g > 55; i++) { g -= 5; sec.style.fontSize = g + '%'; } if (g !== f) { sec.dataset.ajuste = g; Reveal.layout(); } });
         };
-        const luego = () => setTimeout(ajustar, 80);
+        // Se mide al cambiar y otra vez al terminar la transición (a media transición la medida sale falsa).
+        const luego = () => { setTimeout(ajustar, 80); setTimeout(ajustar, 650); };
         // Letras más grandes en los diagramas y mapas, y lupa: un clic en una imagen o diagrama lo abre a pantalla completa.
         const st = document.createElement('style');
         st.textContent = `.pz-dp{grid-template-columns:1.5fr 1fr!important;gap:.7em!important}
@@ -513,7 +524,14 @@
           .pz-tarjeta p,.pz-tarjeta .resp p{font-size:.62em}.pz-tarjeta .ej{font-size:.56em}
           .pz-mapa{grid-template-columns:1.7fr 1fr!important}
           .pz-mapa .lugar text{font-size:14px!important}.pz-mapa .rot{font-size:12px!important}
-          .reveal .slides img,.reveal .slides svg{cursor:zoom-in}
+          .reveal .slides img,.reveal .slides svg,.reveal .slides table.tabla{cursor:zoom-in}
+          .pz-fig{position:relative}.pz-fig::after,.d-tablaPasos table.tabla+.pista::before{content:"🔍 Toca para ver en grande";display:block;font:600 15px "Public Sans",sans-serif;color:var(--gris);text-align:center;margin-top:4px}
+          .d-tablaPasos table.tabla+.pista::before{text-align:left;margin:0 0 2px}
+          .lupa-cap .lupa-tabla{background:#fff;max-width:96vw;max-height:94vh;overflow:auto;border-radius:6px;padding:1.2vh 1.2vw}
+          .lupa-cap table{font-family:"Public Sans",sans-serif;font-size:clamp(15px,2.3vw,26px);border-collapse:collapse;width:100%}
+          .lupa-cap table th,.lupa-cap table td{padding:.45em .6em;border-bottom:1px solid #ddd;text-align:left;vertical-align:top}
+          .lupa-cap table th{background:#16213A;color:#fff}
+          .lupa-cap .ph{display:none!important}
           .lupa-cap{position:fixed;inset:0;z-index:99999;background:rgba(10,14,25,.92);display:flex;align-items:center;justify-content:center;cursor:zoom-out;padding:2vh 2vw}
           .lupa-cap img,.lupa-cap svg{max-width:96vw;max-height:94vh;width:auto;height:auto;background:#F7F1E6;border-radius:6px}
           .lupa-cap svg{width:96vw;height:94vh}
@@ -521,18 +539,23 @@
         document.head.appendChild(st);
         document.addEventListener('click', e => {
           const cap = document.querySelector('.lupa-cap'); if (cap) { cap.remove(); return; }
-          const el = e.target.closest('.reveal .slides img, .reveal .slides svg'); if (!el || el.closest('.qr, .no-lupa') || el.clientWidth < 120) return;
-          const c = document.createElement('div'); c.className = 'lupa-cap'; c.title = 'Clic para cerrar';
-          c.appendChild(el.cloneNode(true)); document.body.appendChild(c);
+          const el = e.target.closest('.reveal .slides table.tabla, .reveal .slides img, .reveal .slides svg'); if (!el || el.closest('.qr, .no-lupa') || el.getBoundingClientRect().width < 60) return;
+          const c = document.createElement('div'); c.className = 'lupa-cap'; c.title = 'Toca para cerrar';
+          if (el.tagName === 'TABLE') { const w = document.createElement('div'); w.className = 'lupa-tabla'; w.appendChild(el.cloneNode(true)); c.appendChild(w); }
+          else c.appendChild(el.cloneNode(true));
+          document.body.appendChild(c);
         });
         document.addEventListener('keydown', e => { const cap = document.querySelector('.lupa-cap'); if (cap && e.key === 'Escape') cap.remove(); }, true);
-        ['ready', 'slidechanged', 'fragmentshown', 'resize'].forEach(ev => Reveal.on(ev, luego));
+        ['ready', 'slidechanged', 'slidetransitionend', 'fragmentshown', 'resize'].forEach(ev => Reveal.on(ev, luego));
         document.addEventListener('keyup', luego); document.addEventListener('click', luego);
         luego();
+        // Las letras de Google llegan después: al cargarse cambian la medida, así que se vuelve a medir.
+        if (document.fonts) { document.fonts.ready.then(luego); document.fonts.addEventListener && document.fonts.addEventListener('loadingdone', luego); }
         // Glosario: subraya las palabras del glosario en cada diapositiva y llena las «Palabras de hoy»
         if (P.glosario !== false) script(new URL("../js/glosario.js?v=2026111201", AQUI).href).then(() => window.GLOSARIO.listo).then(() => {
           document.querySelectorAll(".reveal .slides section").forEach(sec => { if (!sec.querySelector("section")) window.GLOSARIO.marcar(sec); });
           window.GLOSARIO.fichas(document);
+          luego();  // las palabras del glosario cambian la altura: se vuelve a medir
         }).catch(() => {});
         if (DOCENTE) modoDocente();
       })
