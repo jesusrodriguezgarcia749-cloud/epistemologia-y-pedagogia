@@ -1,3 +1,4 @@
+import { anotar } from "./bitacora-dia.js?v=2026123001";
 // tareas.js — «Tareas» de Epistemología y Pedagogía: tareas digitales del Parcial 2 (cuentan en el
 // catálogo de tareas como dig-{id}), juegos de práctica y la Arena en vivo.
 // · Cuadros comparativos: en equipo (grupos/{g}/equipos/{e}/atlas/{id}) o individual (alumnos/{a}/atlas/{ind}).
@@ -28,7 +29,7 @@ const fechaHora = ts => { const d = ts && ts.toDate ? ts.toDate() : typeof ts ==
 let sesion = null; try { sesion = JSON.parse(sessionStorage.getItem(SESSION_KEY) || 'null'); } catch { sesion = null; }
 // Juegos de práctica en vivo: el maestro ve en su Monitor quién entró, en qué pregunta va y el ranking del día.
 // No cuenta para calificación. Se guarda en grupos/{g}/alumnos/{a}/atlas/tarea-juego-{id}.
-let JUEGO = null;
+let JUEGO = null, JUEGO_NOMBRE = '';
 function reportarJuego(d) {
   if (!sesion || !JUEGO) return;
   setDoc(doc(db, 'grupos', sesion.grupoId, 'alumnos', sesion.alumnoId, 'atlas', 'tarea-juego-' + JUEGO),
@@ -256,7 +257,7 @@ function ruta() {
     formAcceso($('#cl-cuerpo'), () => ruta(), '🎮 Entra con tu nombre y PIN para jugar: así tu maestro ve tu avance y sales en el ranking');
     window.scrollTo({ top: 0 }); return;
   }
-  JUEGO = a.tipo === 'practica' ? a.id : null; if (JUEGO) reportarJuego({ estado: 'menu', entroMs: Date.now() });
+  JUEGO = a.tipo === 'practica' ? a.id : null; JUEGO_NOMBRE = a.nombre || a.titulo || ''; if (JUEGO) reportarJuego({ estado: 'menu', entroMs: Date.now() });
   if (a.tipo === 'cuadro') actCuadro($('#cl-cuerpo'), a);
   else if (a.tipo === 'ruta') actRuta($('#cl-cuerpo'), a);
   else if (a.tipo === 'coev') actCoev($('#cl-cuerpo'));
@@ -498,6 +499,7 @@ function juegoPreguntas(cont, C) {
     const x = items[i], ok = v !== null && P.correctas.includes(v);
     $$('.jp-op', cont).forEach(b => { b.disabled = true; if (P.correctas.includes(b.dataset.v)) b.classList.add('ok'); else if (b.dataset.v === v) b.classList.add('mal'); });
     if (ok) { bien++; racha++; mejorRacha = Math.max(mejorRacha, racha); if (reto) pts += 100 + Math.round(10 * q); } else { malos++; racha = 0; fallos.push(x); registrarFallo(x, P && P.carta, { r: (P && P.correctas || []).map(c => sinHTML(textoOpcion(P, c))).join(' / '), e: v === null ? 'Se le acabó el tiempo' : textoOpcion(P, v) }); }
+    anotar(db, sesion, { id: 'juego-' + JUEGO, nombre: 'Juego · ' + (JUEGO_NOMBRE || JUEGO) }, { t: textoItem(x, P && P.carta), r: (P && P.correctas || []).map(c => sinHTML(textoOpcion(P, c))).join(' / '), e: v === null ? 'Se le acabó el tiempo' : textoOpcion(P, v), x: x && x.x }, ok);
     reportarJuego({ estado: 'jugando', i: i + 1, bien, malos, pts });
     const tit = v === null ? '⏱ Se acabó el tiempo.' : ok ? (C.bien ? C.bien(x, bien) : '¡Correcto!') : (C.mal ? C.mal(x, malos) : 'No es esa.');
     $('#ap-fb').innerHTML = `<div class="aviso ${ok ? 'ok' : 'mal'}"><strong>${tit}</strong>${C.explicar(x, ok)}</div><div id="jp-extra"></div><button class="btn-at" id="ap-sig" type="button">${terminado() || i + 1 >= items.length ? 'Ver resultado' : 'Siguiente →'}</button>`;
@@ -844,7 +846,7 @@ function actArena(cont) {
   if (!sesion) { formAcceso(cont, () => actArena(cont), 'Entra con tu nombre y PIN para jugar en la Arena'); return; }
   const g = sesion.grupoId, salaRef = doc(db, 'grupos', g, 'arena', 'sala'), yoRef = doc(db, 'grupos', g, 'arena', 'sala', 'jugadores', sesion.alumnoId);
   let S = null, YO = null, J = [], visto = { clave: '', t: 0 }, reloj = null;
-  const brillados = new Set(), avisos = {}; cargarLab();
+  const brillados = new Set(), avisos = {}, anotadas = new Set(); cargarLab();
   const subs = [];
   const parar = () => { clearInterval(reloj); reloj = null; };
   detener = () => { parar(); subs.forEach(u => u()); };
@@ -875,6 +877,7 @@ function actArena(cont) {
     }
     if (S.estado === 'revela' && P) {
       const mia = (YO.r || {})[S.idx], ok = mia && mia.o === 0, gan = arPuntos(mia, S.dur), cl = S.ronda + ':' + S.idx;
+      if (mia && !anotadas.has(cl)) { anotadas.add(cl); anotar(db, sesion, { id: 'arena-' + S.set, nombre: 'Arena en vivo · ' + ((ARENA[S.set] || {}).titulo || S.set) }, { t: P.q, r: P.o[0], e: P.o[mia.o], x: P.x }, ok); }
       if (ok && !brillados.has(cl)) { brillados.add(cl); brillar(db, sesion, autoresEn(P.q, P.o[0], P.x), 'arena').then(r => { avisos[cl] = avisoBrillo(r, nombreAutor); const c = $('#ar-cielo', cont); if (c) c.innerHTML = avisos[cl]; }).catch(() => {}); }
       const ms = x => x && (x.toMillis ? x.toMillis() : typeof x === 'number' ? x : 0);
       if (!mia && ms(YO.unido) && S.t0 && ms(YO.unido) > S.t0) { cont.innerHTML = `<div class="ar-espera"><span>👋</span><b>Llegaste a media pregunta</b><p>Ya estás dentro de la Arena. En la siguiente pregunta juegas: mira la pantalla del salón.</p><p class="ap-dato">La respuesta de esta era: <b>${esc(P.o[0])}</b></p></div>`; return; }
